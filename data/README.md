@@ -78,3 +78,78 @@ The dataset is obfuscated and contains placeholder values and internal inconsist
 Product-level purchasing and engagement metrics should be interpreted separately unless reliable product identity matching can be established.
 
 All data quality checks are reproducible through `sql/02_data_quality_checks.sql`.
+
+
+## Session Reconstruction and Analytical Views
+
+The raw GA4 event data was transformed into a reusable session-level analytical layer using GoogleSQL and BigQuery logical views.
+
+### Analytical Architecture
+
+The analytical views are stored in the `ecommerce_analytics` dataset in the US multi-region.
+
+| View | Granularity | Purpose |
+|---|---|---|
+| `v_clean_events` | Event | Extract session parameters and apply data quality rules |
+| `v_sessions` | Session | Aggregate behavioural and temporal metrics |
+| `v_session_dimensions` | Session | Prepare device and recorded acquisition attributes |
+| `v_session_history` | Session | Combine session metrics, dimensions and visitor history |
+
+### Reproducibility
+
+To recreate the analytical environment:
+
+1. Open a Google Cloud project with BigQuery access.
+2. Execute `sql/03_session_reconstruction.sql` in statement order.
+3. Create the `ecommerce_analytics` dataset and its four logical views.
+4. Execute the validation queries and confirm that all checks pass.
+
+The analytical views are subject to BigQuery Sandbox expiration policies and can be recreated using the version-controlled SQL script.
+
+### Session Reconstruction Rules
+
+- Sessions are identified using `user_pseudo_id` and `ga_session_id` together.
+- Each identifiable session is represented by one record.
+- Session dates are assigned using the earliest observed event date.
+- Observed session duration is calculated from the earliest and latest recorded event timestamps.
+- Sessions crossing midnight are not automatically split.
+- Identifiable sessions without a recorded session-start event are retained.
+- Sessions containing at least one purchase event are classified as purchasing sessions.
+- Purchasing sessions are distinct from sessions completing the full ordered conversion funnel.
+
+### Visitor Segmentation
+
+Visitor histories are reconstructed using chronological session-start timestamps and SQL window functions.
+
+- **First observed:** The first identifiable session for a visitor within the observation period.
+- **Returning:** Any subsequent identifiable session for the same visitor.
+
+These categories do not establish lifetime customer history.
+
+### Validated Analytical Dataset
+
+| Metric | Value |
+|---|---:|
+| Total events | 4,295,584 |
+| Unique sessions | 360,129 |
+| Distinct pseudonymous visitor IDs | 270,154 |
+| Product-view sessions | 77,020 |
+| Purchasing sessions | 4,848 |
+| First-observed sessions | 270,154 |
+| Returning sessions | 89,975 |
+| Desktop sessions | 208,942 |
+| Mobile sessions | 143,185 |
+| Tablet sessions | 8,002 |
+| Overall session purchase rate | 1.35% |
+
+### Limitations
+
+- Three sessions contain observed durations exceeding 24 hours and are retained with a duration flag.
+- Sessions at the observation boundaries may contain incomplete histories.
+- Identical event timestamps can prevent reliable chronological ordering.
+- Recorded acquisition information describes original user acquisition and cannot reliably establish individual session attribution.
+- Product identifier inconsistencies limit product-level conversion measurement.
+
+### Validation
+
+All 12 final analytical validation checks passed with zero violations. The checks cover session uniqueness, count reconciliation, visitor history consistency, dimension completeness, time intervals and preservation of individual session metrics.
