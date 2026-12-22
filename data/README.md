@@ -156,3 +156,49 @@ All 12 final analytical validation checks passed with zero violations. The check
 
 
 
+## conversion_funnel.csv
+
+Daily aggregated session-level chronological conversion funnel metrics exported from BigQuery.
+
+**Source view:** `ecommerce_analytics.v_conversion_funnel_daily`
+
+**Dataset dimensions:**
+
+- Rows: 552
+- Columns: 9
+- Date range: 2020-11-01 to 2021-01-31
+- Observation days: 92
+- Grain: Date × Device × Visitor Segment
+
+| Column | Description |
+|---|---|
+| date | Observed session start date |
+| device | Session device category |
+| visitor_segment | First-observed or returning visitor |
+| sessions | Total reconstructed sessions |
+| views | Sessions reaching the product-view stage |
+| carts | Sessions reaching a qualifying add-to-cart stage |
+| checkouts | Sessions reaching a qualifying checkout stage |
+| purchases | Sessions completing the strict chronological funnel |
+| purchasing_sessions | Sessions containing any purchase event |
+
+### Validation Totals
+
+| Metric | Total |
+|---|---:|
+| sessions | 360,129 |
+| views | 77,020 |
+| carts | 14,380 |
+| checkouts | 5,187 |
+| purchases | 2,778 |
+| purchasing_sessions | 4,848 |
+
+### Limitations
+
+The strict funnel requires sequential events with strictly increasing timestamps within the same session.
+
+Add-to-cart events are absent from retained sessions assigned to 18 November dates despite recorded checkout and purchase activity.
+
+The dataset represents observed event progression rather than guaranteed complete customer journeys. Purchasing sessions must not be interpreted as unique transactions.
+
+Calculate conversion rates from aggregated stage counts in Power BI rather than averaging daily conversion rates.

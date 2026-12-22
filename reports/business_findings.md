@@ -149,3 +149,43 @@ raw event counts.
 Product rankings measure observed activity within
 individual stages, not verified sales performance,
 profitability or chronological product conversion.
+
+
+
+## Conversion Funnel Analysis
+
+A strict session-level chronological funnel was reconstructed using product view, add-to-cart, begin checkout, and purchase events.
+
+### Key Findings
+
+- 77,020 of 360,129 sessions contained a product-view event.
+- 14,380 sessions progressed from product view to add-to-cart.
+- 5,187 sessions reached checkout in the required chronological order.
+- 2,778 sessions completed the strict conversion funnel.
+- The observed view-to-purchase conversion rate was 3.61%.
+- The largest observed post-view drop-off occurred between product view and add-to-cart (81.33%).
+- Returning visitors achieved a 7.30% funnel conversion rate, compared with 2.17% for first-observed visitors.
+- Of 4,848 purchasing sessions, 2,778 (57.30%) completed the strict observed funnel.
+
+### Timestamp Sensitivity Analysis
+
+Allowing identical timestamps between product-view and add-to-cart events increased completed funnels from 2,778 to 2,834. The conversion rate increased from 3.61% to 3.68%.
+
+The strict chronological definition was retained as the primary funnel methodology.
+
+### Data Coverage Limitation
+
+No add-to-cart events were recorded in the retained session data during November 2–15 and November 21–24, 2020, despite continued checkout and purchase activity.
+
+These 18 session dates accounted for 61,758 sessions, 14,658 product-view sessions, and 814 purchasing sessions.
+
+Consequently, observed funnel abandonment may be overstated, particularly during November. Monthly conversion differences cannot be attributed entirely to changes in customer behavior.
+
+All observation dates were retained, and missing events were not artificially reconstructed.
+
+### Business Recommendations
+
+- Audit add-to-cart event instrumentation and tracking completeness before drawing conclusions about funnel abandonment.
+- Investigate potential friction between product viewing and cart addition after validating event coverage.
+- Explore retention and remarketing strategies for returning visitors.
+- Monitor general session purchase rates separately from strict chronological funnel conversion.
