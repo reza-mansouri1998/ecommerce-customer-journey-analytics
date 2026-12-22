@@ -1,204 +1,136 @@
 # Data
 
-## Source
+## Source and observation period
 
-Google Merchandise Store GA4 Obfuscated E-commerce Sample Dataset.
+The four CSV files in this directory are derived from the Google Analytics 4 obfuscated e-commerce sample in BigQuery:
 
-Official documentation:
-https://developers.google.com/analytics/bigquery/web-ecommerce-demo-dataset
+`bigquery-public-data.ga4_obfuscated_sample_ecommerce.events_*`
 
-## Observation Period
+Source table suffixes: 20201101–20210131. The 92-day observation period runs from 2020-11-01 through 2021-01-31, inclusive. All daily analytical dates represent the first observed event date of the reconstructed session, not necessarily the date of each individual event.
 
-November 1, 2020 – January 31, 2021.
+The SQL scripts in `../sql/` build reusable views in `ecommerce_analytics`. CSV files contain aggregated data, not raw user or session identifiers.
 
-## Preliminary Data Limitations
+## Dataset inventory
 
-- Obfuscated customer and acquisition information.
-- Masked and deleted acquisition source values.
-- Missing product information in some e-commerce events.
-- Missing and placeholder transaction identifiers.
-- Potential inconsistencies in visitor and session identifiers.
+| File | Source view (in ecommerce_analytics) | Row grain | Rows | Columns |
+|---|---|---|---:|---:|
+| channel_performance.csv | v_channel_performance_daily | Date × acquisition source × acquisition medium × acquisition status × device | 1,376 | 8 |
+| customer_behavior.csv | v_customer_behavior_daily | Date × device × visitor segment | 552 | 10 |
+| product_performance.csv | v_product_performance_daily | Date × event stage × observed product ID | 83,275 | 14 |
+| conversion_funnel.csv | v_conversion_funnel_daily | Date × device × visitor segment | 552 | 9 |
 
-Further data-quality assessment is required before defining
-the final analytical datasets.
+The four datasets contain 85,755 rows in total. Each covers 92 observation dates. This row total is an inventory count, not a business KPI.
 
+## 1. channel_performance.csv
 
+Produced by `../sql/04_channel_performance.sql`. Acquisition fields represent recorded user acquisition rather than verified session-level attribution. Unknown or masked values remain included.
 
-## Data Quality Assessment
-
-The Google Merchandise Store GA4 sample dataset was evaluated before session reconstruction and conversion analysis.
-
-### Dataset Coverage
-
-| Metric | Value |
-|---|---:|
-| Observation period | 2020-11-01 to 2021-01-31 |
-| Observation days | 92 |
-| Total events | 4,295,584 |
-| Distinct pseudonymous user IDs | 270,154 |
-| Identifiable sessions | 360,129 |
-| Purchase events | 5,692 |
-| Purchasing sessions | 4,848 |
-
-### Data Quality Findings
-
-- All events passed the selected session identifier, date and timestamp validity checks.
-- Session IDs are not globally unique. Sessions are identified using the combination of `user_pseudo_id` and `ga_session_id`.
-- A total of 5,272 sessions lack a recorded `session_start` event, while 105 contain multiple start events.
-- A total of 845 sessions span multiple dates.
-- There are 25,101 session-timestamp groups containing simultaneous `view_item` and `add_to_cart` events.
-- Traffic acquisition fields contain masked values and attribution inconsistencies.
-- Product identifiers are inconsistent across funnel stages, preventing reliable product-level conversion measurement using raw item IDs.
-- Among 5,692 purchase events, 23 have missing transaction IDs and 883 have placeholder transaction IDs.
-- Repeated transaction identifiers and identifiers shared across users limit the reliability of order-level metrics.
-
-### Data Cleaning Decisions
-
-- Retain events with valid session identifiers, dates and timestamps.
-- Reconstruct sessions using a composite session key.
-- Retain identifiable sessions regardless of the presence of a session-start event.
-- Preserve sessions spanning multiple dates.
-- Preserve unknown and masked acquisition information.
-- Evaluate alternative treatments of simultaneous funnel events.
-- Exclude unusable product identifiers from product-level analysis only.
-- Measure purchase conversion at the session level rather than assuming purchase events represent unique orders.
-
-### Data Retention
-
-| Data level | Original | Retained | Excluded |
-|---|---:|---:|---:|
-| Events | 4,295,584 | 4,295,584 | 0 |
-| Identifiable sessions | 360,129 | 360,129 | 0 |
-| Item entries within the four funnel event types | 3,509,655 | 3,507,121 | 2,534 |
-
-### Limitations
-
-The dataset is obfuscated and contains placeholder values and internal inconsistencies. Pseudonymous user identifiers do not necessarily represent unique individuals. Session histories are limited to the available observation period.
-
-Product-level purchasing and engagement metrics should be interpreted separately unless reliable product identity matching can be established.
-
-All data quality checks are reproducible through `sql/02_data_quality_checks.sql`.
-
-
-## Session Reconstruction and Analytical Views
-
-The raw GA4 event data was transformed into a reusable session-level analytical layer using GoogleSQL and BigQuery logical views.
-
-### Analytical Architecture
-
-The analytical views are stored in the `ecommerce_analytics` dataset in the US multi-region.
-
-| View | Granularity | Purpose |
+| Column | Type | Definition |
 |---|---|---|
-| `v_clean_events` | Event | Extract session parameters and apply data quality rules |
-| `v_sessions` | Session | Aggregate behavioural and temporal metrics |
-| `v_session_dimensions` | Session | Prepare device and recorded acquisition attributes |
-| `v_session_history` | Session | Combine session metrics, dimensions and visitor history |
+| date | Date | First observed session event date |
+| acquisition_source | Text | Normalized recorded acquisition source |
+| acquisition_medium | Text | Normalized recorded acquisition medium |
+| acquisition_status | Text | Quality classification of the recorded pair |
+| device | Text | Session device category |
+| sessions | Whole number | Reconstructed sessions |
+| product_view_sessions | Whole number | Sessions containing at least one view_item event |
+| purchasing_sessions | Whole number | Sessions containing at least one purchase event |
 
-### Reproducibility
+Validation totals: sessions 360,129; product-view sessions 77,020; purchasing sessions 4,848. Acquisition status: usable 240,603; unknown_or_masked 119,526; ambiguous 0.
 
-To recreate the analytical environment:
+## 2. customer_behavior.csv
 
-1. Open a Google Cloud project with BigQuery access.
-2. Execute `sql/03_session_reconstruction.sql` in statement order.
-3. Create the `ecommerce_analytics` dataset and its four logical views.
-4. Execute the validation queries and confirm that all checks pass.
+Produced by `../sql/05_customer_behavior.sql`. The two session segments are first_observed and returning, based on the ordered history of each observed visitor ID within the dataset. A first-observed session is not necessarily a person's first-ever visit.
 
-The analytical views are subject to BigQuery Sandbox expiration policies and can be recreated using the version-controlled SQL script.
+| Column | Type | Definition |
+|---|---|---|
+| date | Date | First observed session event date |
+| device | Text | Session device category |
+| visitor_segment | Text | First-observed or returning session |
+| sessions | Whole number | Reconstructed sessions |
+| product_view_events | Whole number | Retained view_item events |
+| product_view_sessions | Whole number | Sessions containing a view_item event |
+| purchasing_sessions | Whole number | Sessions containing a purchase event |
+| sum_distinct_observed_viewed_product_ids | Whole number | Sum of distinct usable viewed IDs counted separately within each session; equivalent to viewed session-product pairs |
+| sessions_with_usable_viewed_product_ids | Whole number | Sessions with at least one usable viewed product ID |
+| view_events_with_usable_product_id | Whole number | View events containing at least one usable product ID |
 
-### Session Reconstruction Rules
+Validation totals: sessions 360,129; product-view events 386,068; product-view sessions 77,020; purchasing sessions 4,848; viewed session-product pairs 1,108,615; covered view sessions 59,830; covered view events 241,876.
 
-- Sessions are identified using `user_pseudo_id` and `ga_session_id` together.
-- Each identifiable session is represented by one record.
-- Session dates are assigned using the earliest observed event date.
-- Observed session duration is calculated from the earliest and latest recorded event timestamps.
-- Sessions crossing midnight are not automatically split.
-- Identifiable sessions without a recorded session-start event are retained.
-- Sessions containing at least one purchase event are classified as purchasing sessions.
-- Purchasing sessions are distinct from sessions completing the full ordered conversion funnel.
+## 3. product_performance.csv
 
-### Visitor Segmentation
+Produced by `../sql/06_product_performance.sql`. Each stage has its own observed product identity. Do not equate the same-looking IDs or product names across stages with verified matched products.
 
-Visitor histories are reconstructed using chronological session-start timestamps and SQL window functions.
+| Column | Type | Definition |
+|---|---|---|
+| date | Date | First observed session event date |
+| event_name | Text | view_item, add_to_cart, begin_checkout, or purchase |
+| product_id | Text | Observed, trimmed usable item ID; preserve its original case |
+| product_stage_key | Text | event_name + colon + product_id; stage-specific key |
+| product_name | Text | Normalized stage-specific name or explicit ambiguity/missing label |
+| product_label | Text | Product name plus observed ID for display |
+| product_name_status | Text | usable, ambiguous, or unknown_or_masked |
+| product_category | Text | Normalized stage-specific category or explicit ambiguity/missing label |
+| product_category_status | Text | usable, ambiguous, or unknown_or_masked |
+| product_sessions | Whole number | Distinct sessions containing this stage-product pair |
+| product_event_count | Whole number | Distinct event occurrences for this stage-product pair |
+| item_entries | Whole number | Retained item-array entries for this stage-product pair |
+| eligible_purchase_item_entries | Whole number | Purchase entries satisfying the conservative quantity eligibility rules |
+| recorded_units_eligible_purchase_subset | Whole number | Recorded positive quantity in the eligible purchase subset only |
 
-- **First observed:** The first identifiable session for a visitor within the observation period.
-- **Returning:** Any subsequent identifiable session for the same visitor.
+| Stage | Stage-specific IDs | Session-product pairs | Event-product occurrences | Item entries |
+|---|---:|---:|---:|---:|
+| view_item | 426 | 1,108,615 | 2,655,624 | 2,748,237 |
+| add_to_cart | 805 | 292,484 | 667,279 | 667,282 |
+| begin_checkout | 796 | 18,287 | 75,742 | 76,047 |
+| purchase | 809 | 14,072 | 15,509 | 15,555 |
+| Total | 2,836 stage-specific keys | 1,433,458 | 3,414,154 | 3,507,121 |
 
-These categories do not establish lifetime customer history.
+There are 1,392 distinct raw IDs across the four stages. Only four raw IDs appear in both the view and purchase populations; this is insufficient to infer reliable matched-product conversion. The view and cart arrays may contain numerous products, and product-event occurrence counts can exceed event counts because one event can include multiple IDs. Summing product_sessions across products or stages counts pairs, not unique shopping sessions.
 
-### Validated Analytical Dataset
+Quantity eligibility requires a purchase event with a usable transaction ID appearing on exactly one purchase event, positive recorded quantity, and exactly one entry for the product ID within that event. 12,213 of the 15,555 retained purchase item entries qualify, representing 18,087 recorded units in this subset, not total verified units sold. Non-purchase stages have zero eligible quantities.
 
-| Metric | Value |
-|---|---:|
-| Total events | 4,295,584 |
-| Unique sessions | 360,129 |
-| Distinct pseudonymous visitor IDs | 270,154 |
-| Product-view sessions | 77,020 |
-| Purchasing sessions | 4,848 |
-| First-observed sessions | 270,154 |
-| Returning sessions | 89,975 |
-| Desktop sessions | 208,942 |
-| Mobile sessions | 143,185 |
-| Tablet sessions | 8,002 |
-| Overall session purchase rate | 1.35% |
+## 4. conversion_funnel.csv
 
-### Limitations
+Produced by `../sql/07_conversion_funnel.sql`. A strict chronological journey requires view_item → add_to_cart → begin_checkout → purchase within a reconstructed session, with each qualifying event timestamp strictly increasing. The first qualifying event at each stage is used; stages are not matched at product level.
 
-- Three sessions contain observed durations exceeding 24 hours and are retained with a duration flag.
-- Sessions at the observation boundaries may contain incomplete histories.
-- Identical event timestamps can prevent reliable chronological ordering.
-- Recorded acquisition information describes original user acquisition and cannot reliably establish individual session attribution.
-- Product identifier inconsistencies limit product-level conversion measurement.
+| Column | Type | Definition |
+|---|---|---|
+| date | Date | First observed session event date |
+| device | Text | Session device category |
+| visitor_segment | Text | First-observed or returning session |
+| sessions | Whole number | All reconstructed sessions |
+| views | Whole number | Sessions containing a product-view event |
+| carts | Whole number | Sessions with a qualifying cart event after view |
+| checkouts | Whole number | Sessions with a qualifying checkout event after cart |
+| purchases | Whole number | Sessions completing the strict ordered journey |
+| purchasing_sessions | Whole number | Sessions with any observed purchase event, regardless of preceding stages |
 
-### Validation
+Validation totals: sessions 360,129; views 77,020; carts 14,380; checkouts 5,187; purchases 2,778; purchasing_sessions 4,848. Strict stage counts are nested; each stage can count a session at most once.
 
-All 12 final analytical validation checks passed with zero violations. The checks cover session uniqueness, count reconciliation, visitor history consistency, dimension completeness, time intervals and preservation of individual session metrics.
+The sensitivity variant allowing equal timestamps for view and cart is diagnostic only (2,834 completed funnels compared with 2,778 strict). It is not exported as a separate KPI.
 
+## Reproduction and validation
 
+1. Execute SQL files 01–07 in chronological order in BigQuery (use the project's dataset location and project context).
+2. Export each final SELECT from scripts 04–07 as CSV. If exporting product performance by month, use non-overlapping monthly date ranges and concatenate rows with one header; verify 20,067 November, 35,340 December and 27,868 January rows.
+3. Execute `../sql/08_data_validation.sql` and review all PASS/FAIL checks plus the expected coverage warning. The observed Phase 9 job completed all 13 statements. Visible SQL checks passed; verify any checks outside the captured screenshots before sign-off.
+4. Compare CSV row counts, column names, data types, date coverage, duplicate keys and additive metrics with the benchmarks above. The four supplied export copies matched the stated row counts and additive metric totals.
+5. Import only the four CSVs into Power BI. Refer to `../reports/kpi_definitions.md` for KPI semantics. Validate measures against SQL Steps 9.9–9.13 before publishing or interpreting reports.
 
-## conversion_funnel.csv
+CSV data types: parse dates as ISO dates, all counts as whole numbers, and all dimensions (including numeric-looking product IDs) as text. Use UTF-8. Leave unknown or ambiguous dimension labels intact. Do not sum the same session metric across separate fact tables.
 
-Daily aggregated session-level chronological conversion funnel metrics exported from BigQuery.
+## Modeling and filtering
 
-**Source view:** `ecommerce_analytics.v_conversion_funnel_daily`
+Use shared Date, Device and Visitor Segment dimensions only where their keys exist in the relevant fact table: Date filters all four; Device filters channel, customer and funnel; Visitor Segment filters customer and funnel only. Acquisition filters channel only; product and stage filters product only. Scope page slicers and visuals accordingly. Never join these fact tables directly. Aggregate to a compatible grain for SQL reconciliation.
 
-**Dataset dimensions:**
+## Known limitations
 
-- Rows: 552
-- Columns: 9
-- Date range: 2020-11-01 to 2021-01-31
-- Observation days: 92
-- Grain: Date × Device × Visitor Segment
+- The source is an obfuscated sample, not a complete customer or transaction ledger.
+- Observed pseudonymous visitor IDs are not verified people; unique visitors and sessions per visitor are fixed-period SQL metrics, not dynamic measures supported by these exports.
+- Session reconstruction uses a composite observed user/session key and retained event records. Missing session_start events and observation boundaries may truncate journeys. Do not infer cross-session or lifetime paths.
+- Recorded acquisition is user-level; 33.19% of sessions have unknown or masked acquisition. Do not present source metrics as causal channel attribution.
+- November 2–15 and November 21–24 (18 session-start dates) have no recorded add_to_cart events in retained sessions despite checkout and purchasing activity. This affects 61,758 sessions, 14,658 view sessions and 814 purchasing sessions. The cause cannot be established from the available data. Retain all dates, do not impute missing events, and treat observed abandonment and monthly comparisons cautiously. Step 9.8 returns WARN and a passing coverage-baseline check.
+- Purchase-event counts, purchasing sessions, complete funnel journeys, product-session pairs and item quantities are distinct metrics. Transaction IDs and product metadata are incomplete or ambiguous. Do not infer verified orders, revenue, total units sold, same-product conversion or causal effects.
 
-| Column | Description |
-|---|---|
-| date | Observed session start date |
-| device | Session device category |
-| visitor_segment | First-observed or returning visitor |
-| sessions | Total reconstructed sessions |
-| views | Sessions reaching the product-view stage |
-| carts | Sessions reaching a qualifying add-to-cart stage |
-| checkouts | Sessions reaching a qualifying checkout stage |
-| purchases | Sessions completing the strict chronological funnel |
-| purchasing_sessions | Sessions containing any purchase event |
-
-### Validation Totals
-
-| Metric | Total |
-|---|---:|
-| sessions | 360,129 |
-| views | 77,020 |
-| carts | 14,380 |
-| checkouts | 5,187 |
-| purchases | 2,778 |
-| purchasing_sessions | 4,848 |
-
-### Limitations
-
-The strict funnel requires sequential events with strictly increasing timestamps within the same session.
-
-Add-to-cart events are absent from retained sessions assigned to 18 November dates despite recorded checkout and purchase activity.
-
-The dataset represents observed event progression rather than guaranteed complete customer journeys. Purchasing sessions must not be interpreted as unique transactions.
-
-Calculate conversion rates from aggregated stage counts in Power BI rather than averaging daily conversion rates.
+See the KPI definitions and business findings in `../reports/`.
