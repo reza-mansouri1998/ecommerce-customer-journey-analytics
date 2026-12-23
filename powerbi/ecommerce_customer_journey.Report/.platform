@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "ecommerce_customer_journey"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "b546bd09-1779-46cc-b815-6886e34a4a8b"
+  }
+}
