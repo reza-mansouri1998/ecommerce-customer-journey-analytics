@@ -1,0 +1,36 @@
+relationship 14dc5b22-8a65-fce2-47f8-0b1370fb8093
+	fromColumn: FactChannel.date
+	toColumn: DimDate.Date
+
+relationship 90597aef-8b33-92fa-adf4-b1b6ff6bab6e
+	fromColumn: FactCustomer.date
+	toColumn: DimDate.Date
+
+relationship 3edc7260-9a86-f735-fb70-235e95429155
+	fromColumn: FactFunnel.date
+	toColumn: DimDate.Date
+
+relationship d3544d9d-861e-b4d0-cfd1-2f4f5d7ca99e
+	fromColumn: FactProduct.date
+	toColumn: DimDate.Date
+
+relationship 6430dba5-20fa-430a-443a-9d719adab726
+	fromColumn: FactChannel.device
+	toColumn: DimDevice.device
+
+relationship 111b1543-4158-248c-2aec-515dcf361115
+	fromColumn: FactCustomer.device
+	toColumn: DimDevice.device
+
+relationship b579ac0a-a371-6664-9fc7-a8c3412826aa
+	fromColumn: FactFunnel.device
+	toColumn: DimDevice.device
+
+relationship bc4b767a-21c0-2ce5-a23f-47165b94fe99
+	fromColumn: FactCustomer.visitor_segment
+	toColumn: DimVisitorSegment.visitor_segment
+
+relationship f91d1e14-1549-fcd5-02e6-c34d549a8961
+	fromColumn: FactFunnel.visitor_segment
+	toColumn: DimVisitorSegment.visitor_segment
+

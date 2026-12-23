@@ -1,0 +1,25 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-001
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["FactChannel","FactCustomer","FactProduct","FactFunnel"]
+
+annotation PBI_ProTooling = ["DaxQueryView_Desktop","DevMode"]
+
+ref table FactChannel
+ref table FactCustomer
+ref table FactProduct
+ref table FactFunnel
+ref table DimDate
+ref table DimDevice
+ref table DimVisitorSegment
+
+ref cultureInfo en-US
+

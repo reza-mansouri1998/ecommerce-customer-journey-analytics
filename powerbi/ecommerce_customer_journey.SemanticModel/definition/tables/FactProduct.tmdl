@@ -1,0 +1,351 @@
+table FactProduct
+	lineageTag: 7516511e-31c4-4f4d-97c4-c93ca03b7102
+
+	measure 'Stage-Specific Products' =
+			
+			DISTINCTCOUNT(FactProduct[product_stage_key])
+		formatString: 0
+		lineageTag: c5189ad8-656b-42f4-8f77-25e534827de4
+
+	measure 'Session-Product-Stage Pairs' =
+			
+			SUM(FactProduct[product_sessions])
+		formatString: 0
+		lineageTag: 3423e62b-d904-43b7-b64b-a618c8f2435e
+
+	measure 'Product Event Occurrences' =
+			
+			SUM(FactProduct[product_event_count])
+		formatString: 0
+		lineageTag: 0bec036a-8273-4bfc-9cb9-d8696813cce7
+
+	measure 'Retained Item Entries' =
+			
+			SUM(FactProduct[item_entries])
+		formatString: 0
+		lineageTag: 8e0c03c0-51aa-4a3e-b714-bc30760feb97
+
+	measure 'Eligible Purchase Item Entries' =
+			
+			SUM(FactProduct[eligible_purchase_item_entries])
+		formatString: 0
+		lineageTag: b858ea3f-6b39-4657-aadc-6b252edab306
+
+	measure 'Recorded Units in Eligible Subset' =
+			
+			SUM(
+			    FactProduct[recorded_units_eligible_purchase_subset]
+			)
+		formatString: 0
+		lineageTag: cf13ffc0-217f-4f24-ab9a-970e8dc65c5b
+
+	measure 'Dashboard | Product Performance | Header' =
+			VAR _svg =
+			        "<svg xmlns=""http://www.w3.org/2000/svg"" width=""1946"" height=""106"" viewBox=""0 0 1946 106""><g font-family=""Segoe UI,Arial,sans-serif""><rect x=""0"" y=""0"" width=""10"" height=""80"" rx=""5"" fill=""#008080""/><text x=""31"" y=""47"" fill=""#192D3E"" font-weight=""700"" font-size=""50"" text-anchor=""start"">Product Performance</text><text x=""33"" y=""88"" fill=""#5D6C7B"" font-weight=""400"" font-size=""24"" text-anchor=""start"">Which observed products attract the most activity within a selected journey stage?</text><text x=""1946"" y=""36"" fill=""#5D6C7B"" font-weight=""700"" font-size=""20"" text-anchor=""end"">NOV 2020 – JAN 2021</text></g></svg>"
+			RETURN
+			    "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(_svg, "%", "%25"), "#", "%23")
+		displayFolder: Dashboard visuals
+		lineageTag: d56b8c8b-a1f0-51da-9287-9caed96b95de
+		dataCategory: ImageUrl
+
+	measure 'Dashboard | Product Performance | KPI 1' =
+			VAR _stage = SELECTEDVALUE(FactProduct[event_name], "purchase")
+			VAR _stageLabel = SWITCH(_stage, "purchase", "purchase", "view_item", "product-view", "add_to_cart", "add-to-cart", "begin_checkout", "checkout", _stage)
+			VAR _svg =
+			        "<svg xmlns=""http://www.w3.org/2000/svg"" width=""635"" height=""164"" viewBox=""0 0 635 164""><g font-family=""Segoe UI,Arial,sans-serif""><rect x=""0.5"" y=""0.5"" width=""634"" height=""163"" rx=""16"" fill=""#FFFFFF"" stroke=""#D5DDE3"" stroke-width=""1""/><text x=""29"" y=""43"" fill=""#5D6C7B"" font-weight=""700"" font-size=""22"" text-anchor=""start"">Observed product IDs</text><text x=""29"" y=""108"" fill=""#192D3E"" font-weight=""700"" font-size=""53"" text-anchor=""start"">"
+			        & IF(ISBLANK(CALCULATE([Stage-Specific Products], FactProduct[event_name] = _stage)), "—", FORMAT(CALCULATE([Stage-Specific Products], FactProduct[event_name] = _stage), "#,##0", "en-US"))
+			        & "</text><text x=""29"" y=""143"" fill=""#5D6C7B"" font-weight=""400"" font-size=""20"" text-anchor=""start"">Distinct IDs within the selected stage</text></g></svg>"
+			RETURN
+			    "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(_svg, "%", "%25"), "#", "%23")
+		displayFolder: Dashboard visuals
+		lineageTag: 97945d0d-90a3-5e01-a0e3-98eeca22984d
+		dataCategory: ImageUrl
+
+	measure 'Dashboard | Product Performance | KPI 2' =
+			VAR _stage = SELECTEDVALUE(FactProduct[event_name], "purchase")
+			VAR _stageLabel = SWITCH(_stage, "purchase", "purchase", "view_item", "product-view", "add_to_cart", "add-to-cart", "begin_checkout", "checkout", _stage)
+			VAR _svg =
+			        "<svg xmlns=""http://www.w3.org/2000/svg"" width=""635"" height=""164"" viewBox=""0 0 635 164""><g font-family=""Segoe UI,Arial,sans-serif""><rect x=""0.5"" y=""0.5"" width=""634"" height=""163"" rx=""16"" fill=""#FFFFFF"" stroke=""#D5DDE3"" stroke-width=""1""/><rect x=""1"" y=""1"" width=""633"" height=""7"" rx=""3"" fill=""#008080""/><text x=""29"" y=""43"" fill=""#5D6C7B"" font-weight=""700"" font-size=""22"" text-anchor=""start"">Session-product pairs</text><text x=""29"" y=""108"" fill=""#008080"" font-weight=""700"" font-size=""53"" text-anchor=""start"">"
+			        & IF(ISBLANK(CALCULATE([Session-Product-Stage Pairs], FactProduct[event_name] = _stage)), "—", FORMAT(CALCULATE([Session-Product-Stage Pairs], FactProduct[event_name] = _stage), "#,##0", "en-US"))
+			        & "</text><text x=""29"" y=""143"" fill=""#5D6C7B"" font-weight=""400"" font-size=""20"" text-anchor=""start"">One pair per session and product ID</text></g></svg>"
+			RETURN
+			    "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(_svg, "%", "%25"), "#", "%23")
+		displayFolder: Dashboard visuals
+		lineageTag: 5136ef37-bbc0-5653-bc50-8669291143b1
+		dataCategory: ImageUrl
+
+	measure 'Dashboard | Product Performance | KPI 3' =
+			VAR _stage = SELECTEDVALUE(FactProduct[event_name], "purchase")
+			VAR _stageLabel = SWITCH(_stage, "purchase", "purchase", "view_item", "product-view", "add_to_cart", "add-to-cart", "begin_checkout", "checkout", _stage)
+			VAR _svg =
+			        "<svg xmlns=""http://www.w3.org/2000/svg"" width=""635"" height=""164"" viewBox=""0 0 635 164""><g font-family=""Segoe UI,Arial,sans-serif""><rect x=""0.5"" y=""0.5"" width=""634"" height=""163"" rx=""16"" fill=""#FFFFFF"" stroke=""#D5DDE3"" stroke-width=""1""/><text x=""29"" y=""43"" fill=""#5D6C7B"" font-weight=""700"" font-size=""22"" text-anchor=""start"">Event-product occurrences</text><text x=""29"" y=""108"" fill=""#192D3E"" font-weight=""700"" font-size=""53"" text-anchor=""start"">"
+			        & IF(ISBLANK(CALCULATE([Product Event Occurrences], FactProduct[event_name] = _stage)), "—", FORMAT(CALCULATE([Product Event Occurrences], FactProduct[event_name] = _stage), "#,##0", "en-US"))
+			        & "</text><text x=""29"" y=""143"" fill=""#5D6C7B"" font-weight=""400"" font-size=""20"" text-anchor=""start"">"
+			        & "Observed product IDs in " & _stageLabel & " events"
+			        & "</text></g></svg>"
+			RETURN
+			    "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(_svg, "%", "%25"), "#", "%23")
+		displayFolder: Dashboard visuals
+		lineageTag: d146d7bf-bce6-523b-b682-2f5a67a0b3ae
+		dataCategory: ImageUrl
+
+	measure 'Dashboard | Product Performance | Top products' =
+			VAR _stage = SELECTEDVALUE(FactProduct[event_name], "purchase")
+			VAR _stageLabel = SWITCH(_stage, "purchase", "purchase", "view_item", "product-view", "add_to_cart", "add-to-cart", "begin_checkout", "checkout", _stage)
+			VAR _products = ADDCOLUMNS(SUMMARIZE(FILTER(FactProduct, FactProduct[event_name] = _stage), FactProduct[product_stage_key], FactProduct[product_label]), "@Pairs", CALCULATE([Session-Product-Stage Pairs]))
+			VAR _top = TOPN(5, _products, [@Pairs], DESC, FactProduct[product_stage_key], ASC)
+			VAR _max = MAXX(_top, [@Pairs])
+			VAR _scale = MAX(50, CEILING(_max, SWITCH(TRUE(), _max <= 500, 50, _max <= 5000, 500, _max <= 50000, 5000, 50000)))
+			VAR _total = CALCULATE([Session-Product-Stage Pairs], FactProduct[event_name] = _stage)
+			VAR _ids = CALCULATE([Stage-Specific Products], FactProduct[event_name] = _stage)
+			VAR _topCount = COUNTROWS(_top)
+			VAR _topPairs = SUMX(_top, [@Pairs])
+			VAR _topShare = DIVIDE(_topPairs, _total)
+			VAR _other = _total - _topPairs
+			VAR _otherShare = DIVIDE(_other, _total)
+			VAR _row1 = TOPN(1, _top, [@Pairs], DESC, FactProduct[product_stage_key], ASC)
+			VAR _v1 = MAXX(_row1, [@Pairs])
+			VAR _label1 = COALESCE(MAXX(_row1, FactProduct[product_label]), "")
+			VAR _cap1 = IF(LEN(_label1) > 0, CONCATENATEX(GENERATESERIES(1, LEN(_label1)), VAR _pos = [Value] VAR _ch = MID(_label1, _pos, 1) RETURN IF(_pos = 1 || MID(" " & _label1, _pos, 1) = " ", UPPER(_ch), _ch), "", [Value], ASC), "")
+			VAR _row2 = EXCEPT(TOPN(2, _top, [@Pairs], DESC, FactProduct[product_stage_key], ASC), TOPN(1, _top, [@Pairs], DESC, FactProduct[product_stage_key], ASC))
+			VAR _v2 = MAXX(_row2, [@Pairs])
+			VAR _label2 = COALESCE(MAXX(_row2, FactProduct[product_label]), "")
+			VAR _cap2 = IF(LEN(_label2) > 0, CONCATENATEX(GENERATESERIES(1, LEN(_label2)), VAR _pos = [Value] VAR _ch = MID(_label2, _pos, 1) RETURN IF(_pos = 1 || MID(" " & _label2, _pos, 1) = " ", UPPER(_ch), _ch), "", [Value], ASC), "")
+			VAR _row3 = EXCEPT(TOPN(3, _top, [@Pairs], DESC, FactProduct[product_stage_key], ASC), TOPN(2, _top, [@Pairs], DESC, FactProduct[product_stage_key], ASC))
+			VAR _v3 = MAXX(_row3, [@Pairs])
+			VAR _label3 = COALESCE(MAXX(_row3, FactProduct[product_label]), "")
+			VAR _cap3 = IF(LEN(_label3) > 0, CONCATENATEX(GENERATESERIES(1, LEN(_label3)), VAR _pos = [Value] VAR _ch = MID(_label3, _pos, 1) RETURN IF(_pos = 1 || MID(" " & _label3, _pos, 1) = " ", UPPER(_ch), _ch), "", [Value], ASC), "")
+			VAR _row4 = EXCEPT(TOPN(4, _top, [@Pairs], DESC, FactProduct[product_stage_key], ASC), TOPN(3, _top, [@Pairs], DESC, FactProduct[product_stage_key], ASC))
+			VAR _v4 = MAXX(_row4, [@Pairs])
+			VAR _label4 = COALESCE(MAXX(_row4, FactProduct[product_label]), "")
+			VAR _cap4 = IF(LEN(_label4) > 0, CONCATENATEX(GENERATESERIES(1, LEN(_label4)), VAR _pos = [Value] VAR _ch = MID(_label4, _pos, 1) RETURN IF(_pos = 1 || MID(" " & _label4, _pos, 1) = " ", UPPER(_ch), _ch), "", [Value], ASC), "")
+			VAR _row5 = EXCEPT(TOPN(5, _top, [@Pairs], DESC, FactProduct[product_stage_key], ASC), TOPN(4, _top, [@Pairs], DESC, FactProduct[product_stage_key], ASC))
+			VAR _v5 = MAXX(_row5, [@Pairs])
+			VAR _label5 = COALESCE(MAXX(_row5, FactProduct[product_label]), "")
+			VAR _cap5 = IF(LEN(_label5) > 0, CONCATENATEX(GENERATESERIES(1, LEN(_label5)), VAR _pos = [Value] VAR _ch = MID(_label5, _pos, 1) RETURN IF(_pos = 1 || MID(" " & _label5, _pos, 1) = " ", UPPER(_ch), _ch), "", [Value], ASC), "")
+			VAR _svg =
+			        "<svg xmlns=""http://www.w3.org/2000/svg"" width=""1053"" height=""449"" viewBox=""0 0 1053 449""><g font-family=""Segoe UI,Arial,sans-serif""><rect x=""0.5"" y=""0.5"" width=""1052"" height=""448"" rx=""16"" fill=""#FFFFFF"" stroke=""#D5DDE3"" stroke-width=""1""/><text x=""30"" y=""54"" fill=""#192D3E"" font-weight=""700"" font-size=""31"" text-anchor=""start"">Top 5 products</text><text x=""30"" y=""87"" fill=""#5D6C7B"" font-weight=""400"" font-size=""20"" text-anchor=""start"">"
+			        & "Ranked by " & _stageLabel & "-stage sessions per product · scale 0–" & IF(ISBLANK(_scale), "—", FORMAT(_scale, "#,##0", "en-US"))
+			        & "</text><text x=""30"" y=""135"" fill=""#192D3E"" font-weight=""700"" font-size=""20"" text-anchor=""start"">"
+			        & SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(COALESCE(IF(LEN(_cap1) > 86, LEFT(_cap1, 83) & "…", _cap1), ""), "&", "&amp;"), "<", "&lt;"), ">", "&gt;")
+			        & "</text><text x=""1022"" y=""135"" fill=""#008080"" font-weight=""700"" font-size=""22"" text-anchor=""end"">"
+			        & IF(ISBLANK(_v1), "—", FORMAT(_v1, "#,##0", "en-US"))
+			        & "</text><rect x=""30"" y=""145"" width=""992"" height=""14"" rx=""5"" fill=""#E8EEF2""/><rect x=""30"" y=""145"" width="""
+			        & FORMAT(COALESCE(992 * MAX(0, MIN(1, DIVIDE(_v1,_scale))), 0), "0.##", "en-US")
+			        & """ height=""14"" rx=""5"" fill=""#008080""/><text x=""30"" y=""198"" fill=""#192D3E"" font-weight=""700"" font-size=""20"" text-anchor=""start"">"
+			        & SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(COALESCE(IF(LEN(_cap2) > 86, LEFT(_cap2, 83) & "…", _cap2), ""), "&", "&amp;"), "<", "&lt;"), ">", "&gt;")
+			        & "</text><text x=""1022"" y=""198"" fill=""#008080"" font-weight=""700"" font-size=""22"" text-anchor=""end"">"
+			        & IF(ISBLANK(_v2), "—", FORMAT(_v2, "#,##0", "en-US"))
+			        & "</text><rect x=""30"" y=""208"" width=""992"" height=""14"" rx=""5"" fill=""#E8EEF2""/><rect x=""30"" y=""208"" width="""
+			        & FORMAT(COALESCE(992 * MAX(0, MIN(1, DIVIDE(_v2,_scale))), 0), "0.##", "en-US")
+			        & """ height=""14"" rx=""5"" fill=""#008080""/><text x=""30"" y=""261"" fill=""#192D3E"" font-weight=""700"" font-size=""20"" text-anchor=""start"">"
+			        & SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(COALESCE(IF(LEN(_cap3) > 86, LEFT(_cap3, 83) & "…", _cap3), ""), "&", "&amp;"), "<", "&lt;"), ">", "&gt;")
+			        & "</text><text x=""1022"" y=""261"" fill=""#008080"" font-weight=""700"" font-size=""22"" text-anchor=""end"">"
+			        & IF(ISBLANK(_v3), "—", FORMAT(_v3, "#,##0", "en-US"))
+			        & "</text><rect x=""30"" y=""271"" width=""992"" height=""14"" rx=""5"" fill=""#E8EEF2""/><rect x=""30"" y=""271"" width="""
+			        & FORMAT(COALESCE(992 * MAX(0, MIN(1, DIVIDE(_v3,_scale))), 0), "0.##", "en-US")
+			        & """ height=""14"" rx=""5"" fill=""#008080""/><text x=""30"" y=""324"" fill=""#192D3E"" font-weight=""700"" font-size=""20"" text-anchor=""start"">"
+			        & SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(COALESCE(IF(LEN(_cap4) > 86, LEFT(_cap4, 83) & "…", _cap4), ""), "&", "&amp;"), "<", "&lt;"), ">", "&gt;")
+			        & "</text><text x=""1022"" y=""324"" fill=""#008080"" font-weight=""700"" font-size=""22"" text-anchor=""end"">"
+			        & IF(ISBLANK(_v4), "—", FORMAT(_v4, "#,##0", "en-US"))
+			        & "</text><rect x=""30"" y=""334"" width=""992"" height=""14"" rx=""5"" fill=""#E8EEF2""/><rect x=""30"" y=""334"" width="""
+			        & FORMAT(COALESCE(992 * MAX(0, MIN(1, DIVIDE(_v4,_scale))), 0), "0.##", "en-US")
+			        & """ height=""14"" rx=""5"" fill=""#008080""/><text x=""30"" y=""387"" fill=""#192D3E"" font-weight=""700"" font-size=""20"" text-anchor=""start"">"
+			        & SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(COALESCE(IF(LEN(_cap5) > 86, LEFT(_cap5, 83) & "…", _cap5), ""), "&", "&amp;"), "<", "&lt;"), ">", "&gt;")
+			        & "</text><text x=""1022"" y=""387"" fill=""#008080"" font-weight=""700"" font-size=""22"" text-anchor=""end"">"
+			        & IF(ISBLANK(_v5), "—", FORMAT(_v5, "#,##0", "en-US"))
+			        & "</text><rect x=""30"" y=""397"" width=""992"" height=""14"" rx=""5"" fill=""#E8EEF2""/><rect x=""30"" y=""397"" width="""
+			        & FORMAT(COALESCE(992 * MAX(0, MIN(1, DIVIDE(_v5,_scale))), 0), "0.##", "en-US")
+			        & """ height=""14"" rx=""5"" fill=""#008080""/></g></svg>"
+			RETURN
+			    "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(_svg, "%", "%25"), "#", "%23")
+		displayFolder: Dashboard visuals
+		lineageTag: 849e98a8-0e60-5384-aed0-01b93a1ad65e
+		dataCategory: ImageUrl
+
+	measure 'Dashboard | Product Performance | Activity concentration' =
+			VAR _stage = SELECTEDVALUE(FactProduct[event_name], "purchase")
+			VAR _stageLabel = SWITCH(_stage, "purchase", "purchase", "view_item", "product-view", "add_to_cart", "add-to-cart", "begin_checkout", "checkout", _stage)
+			VAR _products = ADDCOLUMNS(SUMMARIZE(FILTER(FactProduct, FactProduct[event_name] = _stage), FactProduct[product_stage_key], FactProduct[product_label]), "@Pairs", CALCULATE([Session-Product-Stage Pairs]))
+			VAR _top = TOPN(5, _products, [@Pairs], DESC, FactProduct[product_stage_key], ASC)
+			VAR _max = MAXX(_top, [@Pairs])
+			VAR _scale = MAX(50, CEILING(_max, SWITCH(TRUE(), _max <= 500, 50, _max <= 5000, 500, _max <= 50000, 5000, 50000)))
+			VAR _total = CALCULATE([Session-Product-Stage Pairs], FactProduct[event_name] = _stage)
+			VAR _ids = CALCULATE([Stage-Specific Products], FactProduct[event_name] = _stage)
+			VAR _topCount = COUNTROWS(_top)
+			VAR _topPairs = SUMX(_top, [@Pairs])
+			VAR _topShare = DIVIDE(_topPairs, _total)
+			VAR _other = _total - _topPairs
+			VAR _otherShare = DIVIDE(_other, _total)
+			VAR _svg =
+			        "<svg xmlns=""http://www.w3.org/2000/svg"" width=""873"" height=""449"" viewBox=""0 0 873 449""><g font-family=""Segoe UI,Arial,sans-serif""><rect x=""0.5"" y=""0.5"" width=""872"" height=""448"" rx=""16"" fill=""#FFFFFF"" stroke=""#D5DDE3"" stroke-width=""1""/><text x=""30"" y=""54"" fill=""#192D3E"" font-weight=""700"" font-size=""31"" text-anchor=""start"">Activity concentration</text><text x=""30"" y=""87"" fill=""#5D6C7B"" font-weight=""400"" font-size=""20"" text-anchor=""start"">Share of selected-stage session-product pairs</text><text x=""30"" y=""165"" fill=""#008080"" font-weight=""700"" font-size=""49"" text-anchor=""start"">"
+			        & IF(ISBLANK(_topShare), "—", FORMAT(_topShare, "0.00%", "en-US"))
+			        & "</text><text x=""30"" y=""203"" fill=""#5D6C7B"" font-weight=""400"" font-size=""21"" text-anchor=""start"">of pairs involve the top 5 observed products</text><rect x=""30"" y=""230"" width=""812"" height=""31"" rx=""5"" fill=""#5D6C7B""/><rect x=""30"" y=""230"" width="""
+			        & FORMAT(COALESCE(812 * COALESCE(_topShare,0), 0), "0.##", "en-US")
+			        & """ height=""31"" rx=""5"" fill=""#008080""/><rect x=""30"" y=""284"" width=""16"" height=""16"" rx=""3"" fill=""#008080""/><text x=""60"" y=""300"" fill=""#192D3E"" font-weight=""700"" font-size=""22"" text-anchor=""start"">Top 5 products</text><text x=""842"" y=""300"" fill=""#008080"" font-weight=""700"" font-size=""22"" text-anchor=""end"">"
+			        & IF(ISBLANK(_topPairs), "—", FORMAT(_topPairs, "#,##0", "en-US")) & "  ·  " & IF(ISBLANK(_topShare), "—", FORMAT(_topShare, "0.00%", "en-US"))
+			        & "</text><rect x=""30"" y=""329"" width=""16"" height=""16"" rx=""3"" fill=""#5D6C7B""/><text x=""60"" y=""345"" fill=""#192D3E"" font-weight=""700"" font-size=""22"" text-anchor=""start"">"
+			        & "Other " & IF(ISBLANK(_ids - _topCount), "—", FORMAT(_ids - _topCount, "#,##0", "en-US")) & " products"
+			        & "</text><text x=""842"" y=""345"" fill=""#5D6C7B"" font-weight=""700"" font-size=""22"" text-anchor=""end"">"
+			        & IF(ISBLANK(_other), "—", FORMAT(_other, "#,##0", "en-US")) & "  ·  " & IF(ISBLANK(_otherShare), "—", FORMAT(_otherShare, "0.00%", "en-US"))
+			        & "</text><rect x=""30"" y=""375"" width=""812"" height=""1"" rx=""0"" fill=""#D5DDE3""/><text x=""30"" y=""412"" fill=""#5D6C7B"" font-weight=""400"" font-size=""19"" text-anchor=""start"">"
+			        & "Top-ranked product accounts for " & IF(ISBLANK(DIVIDE(_max,_total)), "—", FORMAT(DIVIDE(_max,_total), "0.00%", "en-US")) & " of all " & _stageLabel & "-stage pairs."
+			        & "</text></g></svg>"
+			RETURN
+			    "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(_svg, "%", "%25"), "#", "%23")
+		displayFolder: Dashboard visuals
+		lineageTag: e36916a7-3283-54cd-bf39-e1c16dacf055
+		dataCategory: ImageUrl
+
+	measure 'Dashboard | Product Performance | Insight and coverage' =
+			VAR _svg =
+			        "<svg xmlns=""http://www.w3.org/2000/svg"" width=""1946"" height=""142"" viewBox=""0 0 1946 142""><g font-family=""Segoe UI,Arial,sans-serif""><rect x=""0"" y=""0"" width=""1946"" height=""70"" rx=""10"" fill=""#E4F2F0""/><text x=""23"" y=""33"" fill=""#008080"" font-weight=""700"" font-size=""22"" text-anchor=""start"">Priority for investigation</text><text x=""23"" y=""59"" fill=""#192D3E"" font-weight=""400"" font-size=""20"" text-anchor=""start"">Purchase-stage activity is spread across many observed products in the full period. Review a broader set rather than focusing only on the top five.</text><rect x=""0"" y=""83"" width=""1946"" height=""60"" rx=""10"" fill=""#FFF5E7""/><text x=""23"" y=""121"" fill=""#A56213"" font-weight=""700"" font-size=""20"" text-anchor=""start"">Data coverage</text><text x=""179"" y=""121"" fill=""#192D3E"" font-weight=""400"" font-size=""20"" text-anchor=""start"">Product IDs are inconsistent across stages. Compare products within one stage only; do not infer product conversion or verified sales.</text></g></svg>"
+			RETURN
+			    "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(_svg, "%", "%25"), "#", "%23")
+		displayFolder: Dashboard visuals
+		lineageTag: 835a8177-aa7b-5999-a272-45d535cddeee
+		dataCategory: ImageUrl
+
+	measure 'Dashboard | Product Performance | Footer' =
+			VAR _svg =
+			        "<svg xmlns=""http://www.w3.org/2000/svg"" width=""1946"" height=""35"" viewBox=""0 0 1946 35""><g font-family=""Segoe UI,Arial,sans-serif""><rect x=""0"" y=""0"" width=""1946"" height=""1"" rx=""0"" fill=""#D5DDE3""/><text x=""0"" y=""29"" fill=""#5D6C7B"" font-weight=""400"" font-size=""16"" text-anchor=""start"">GA4 obfuscated sample · Counts are session-product pairs or event-product occurrences, not unique shopping sessions or units sold.</text></g></svg>"
+			RETURN
+			    "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(_svg, "%", "%25"), "#", "%23")
+		displayFolder: Dashboard visuals
+		lineageTag: fb4986fe-4d5d-5009-a6f7-67b645fb89f0
+		dataCategory: ImageUrl
+
+	column date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: eb6aa234-e2c2-4ea9-a86b-d406926464a5
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column event_name
+		dataType: string
+		lineageTag: 268dd20d-3bed-408a-ae1e-9cc7d166ed8a
+		summarizeBy: none
+		sourceColumn: event_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_id
+		dataType: string
+		lineageTag: 08322d39-d38d-4d62-8e79-54ea4c170c0a
+		summarizeBy: none
+		sourceColumn: product_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_stage_key
+		dataType: string
+		lineageTag: e09d7d22-a850-4a79-9526-4cf316a94ec7
+		summarizeBy: none
+		sourceColumn: product_stage_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_name
+		dataType: string
+		lineageTag: 204d9041-8471-46e6-84dd-584a11574651
+		summarizeBy: none
+		sourceColumn: product_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_label
+		dataType: string
+		lineageTag: 7a3484e8-26df-4e15-87e8-30d682c10733
+		summarizeBy: none
+		sourceColumn: product_label
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_name_status
+		dataType: string
+		lineageTag: 958b3abd-d0b9-4482-b296-06154af7439d
+		summarizeBy: none
+		sourceColumn: product_name_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_category
+		dataType: string
+		lineageTag: a14991bc-ace8-46d8-8b33-9276157a903f
+		summarizeBy: none
+		sourceColumn: product_category
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_category_status
+		dataType: string
+		lineageTag: 8ba93746-b932-4691-abb4-6cbe821ea4ce
+		summarizeBy: none
+		sourceColumn: product_category_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_sessions
+		dataType: int64
+		formatString: 0
+		lineageTag: 8be4568f-6075-4916-befe-00e510a16601
+		summarizeBy: sum
+		sourceColumn: product_sessions
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_event_count
+		dataType: int64
+		formatString: 0
+		lineageTag: bd9dba07-8b5b-47cd-9d33-04c2cae502a4
+		summarizeBy: sum
+		sourceColumn: product_event_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column item_entries
+		dataType: int64
+		formatString: 0
+		lineageTag: 25b45e9e-175d-4a4a-ae91-a5641ca746e8
+		summarizeBy: sum
+		sourceColumn: item_entries
+
+		annotation SummarizationSetBy = Automatic
+
+	column eligible_purchase_item_entries
+		dataType: int64
+		formatString: 0
+		lineageTag: 9f7aa573-b338-4cdb-9c64-94d7eac3b126
+		summarizeBy: sum
+		sourceColumn: eligible_purchase_item_entries
+
+		annotation SummarizationSetBy = Automatic
+
+	column recorded_units_eligible_purchase_subset
+		dataType: int64
+		formatString: 0
+		lineageTag: 46bf3ddc-f222-48a2-b730-fa7869d8d06a
+		summarizeBy: sum
+		sourceColumn: recorded_units_eligible_purchase_subset
+
+		annotation SummarizationSetBy = Automatic
+
+	partition FactProduct = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("D:\all\Python\ML Projects\ecommerce-customer-journey-analytics\data\product_performance.csv"),[Delimiter=",", Columns=14, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"date", type date}, {"event_name", type text}, {"product_id", type text}, {"product_stage_key", type text}, {"product_name", type text}, {"product_label", type text}, {"product_name_status", type text}, {"product_category", type text}, {"product_category_status", type text}, {"product_sessions", Int64.Type}, {"product_event_count", Int64.Type}, {"item_entries", Int64.Type}, {"eligible_purchase_item_entries", Int64.Type}, {"recorded_units_eligible_purchase_subset", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

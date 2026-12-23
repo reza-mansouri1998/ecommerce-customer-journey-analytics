@@ -1,0 +1,923 @@
+// E-Commerce Customer Journey & Conversion Analytics
+// DAX reference exported from the supplied PBIP semantic model (2026-12-23).
+// 46 analytical measures + 32 SVG presentation measures = 78.
+// Formula text and formatting metadata are copied from the model.
+// Reference only: do not paste this file into DAX Query View.
+// Definitions: ../reports/kpi_definitions.md.
+// For behavior and rendering test scope: ../reports/dashboard_validation.md.
+
+// ================================================================
+// PART 1 — ANALYTICAL MEASURES (46)
+// ================================================================
+
+// FactFunnel
+
+// Home table: FactFunnel
+// formatString: 0
+Funnel Sessions =
+SUM(FactFunnel[sessions])
+
+// Home table: FactFunnel
+// formatString: 0
+Funnel View Sessions =
+SUM(FactFunnel[views])
+
+// Home table: FactFunnel
+// formatString: 0
+Funnel Cart Sessions =
+SUM(FactFunnel[carts])
+
+// Home table: FactFunnel
+// formatString: 0
+Funnel Checkout Sessions =
+SUM(FactFunnel[checkouts])
+
+// Home table: FactFunnel
+// formatString: 0
+Completed Strict Funnels =
+SUM(FactFunnel[purchases])
+
+// Home table: FactFunnel
+// formatString: 0
+Funnel Purchasing Sessions =
+SUM(FactFunnel[purchasing_sessions])
+
+// Home table: FactFunnel
+// formatString: 0.00%;-0.00%;0.00%
+View to Cart Rate =
+DIVIDE(
+    [Funnel Cart Sessions],
+    [Funnel View Sessions]
+)
+
+// Home table: FactFunnel
+// formatString: 0.00%;-0.00%;0.00%
+Cart to Checkout Rate =
+DIVIDE(
+    [Funnel Checkout Sessions],
+    [Funnel Cart Sessions]
+)
+
+// Home table: FactFunnel
+// formatString: 0.00%;-0.00%;0.00%
+Checkout Completion Rate =
+DIVIDE(
+    [Completed Strict Funnels],
+    [Funnel Checkout Sessions]
+)
+
+// Home table: FactFunnel
+// formatString: 0.00%;-0.00%;0.00%
+Strict Funnel Conversion Rate =
+DIVIDE(
+    [Completed Strict Funnels],
+    [Funnel View Sessions]
+)
+
+// Home table: FactFunnel
+// formatString: 0.00%;-0.00%;0.00%
+Funnel Session Purchase Rate =
+DIVIDE(
+    [Funnel Purchasing Sessions],
+    [Funnel Sessions]
+)
+
+// Home table: FactFunnel
+// formatString: 0
+Lost Before Cart =
+[Funnel View Sessions] - [Funnel Cart Sessions]
+
+// Home table: FactFunnel
+// formatString: 0
+Lost Before Checkout =
+[Funnel Cart Sessions] - [Funnel Checkout Sessions]
+
+// Home table: FactFunnel
+// formatString: 0
+Lost Before Purchase =
+[Funnel Checkout Sessions] - [Completed Strict Funnels]
+
+// Home table: FactFunnel
+// formatString: 0.00%;-0.00%;0.00%
+View to Cart Dropoff Rate =
+DIVIDE(
+    [Lost Before Cart],
+    [Funnel View Sessions]
+)
+
+// Home table: FactFunnel
+// formatString: 0.00%;-0.00%;0.00%
+Cart to Checkout Dropoff Rate =
+DIVIDE(
+    [Lost Before Checkout],
+    [Funnel Cart Sessions]
+)
+
+// Home table: FactFunnel
+// formatString: 0.00%;-0.00%;0.00%
+Checkout Dropoff Rate =
+DIVIDE(
+    [Lost Before Purchase],
+    [Funnel Checkout Sessions]
+)
+
+// Home table: FactFunnel
+// formatString: 0
+Purchasing Sessions Outside Strict Funnel =
+[Funnel Purchasing Sessions] - [Completed Strict Funnels]
+
+// FactChannel
+
+// Home table: FactChannel
+// formatString: 0
+Channel Sessions =
+SUM(FactChannel[sessions])
+
+// Home table: FactChannel
+// formatString: 0
+Channel View Sessions =
+SUM(FactChannel[product_view_sessions])
+
+// Home table: FactChannel
+// formatString: 0
+Channel Purchasing Sessions =
+SUM(FactChannel[purchasing_sessions])
+
+// Home table: FactChannel
+// formatString: 0.00%;-0.00%;0.00%
+Channel Session to View Rate =
+DIVIDE(
+    [Channel View Sessions],
+    [Channel Sessions]
+)
+
+// Home table: FactChannel
+// formatString: 0.00%;-0.00%;0.00%
+Channel Session Purchase Rate =
+DIVIDE(
+    [Channel Purchasing Sessions],
+    [Channel Sessions]
+)
+
+// Home table: FactChannel
+// formatString: 0
+Usable Acquisition Sessions =
+COALESCE(
+    CALCULATE(
+        [Channel Sessions],
+        KEEPFILTERS(
+            FactChannel[acquisition_status] = "usable"
+        )
+    ),
+    0
+)
+
+// Home table: FactChannel
+// formatString: 0
+Unknown Acquisition Sessions =
+COALESCE(
+    CALCULATE(
+        [Channel Sessions],
+        KEEPFILTERS(
+            FactChannel[acquisition_status] = "unknown_or_masked"
+        )
+    ),
+    0
+)
+
+// Home table: FactChannel
+// formatString: 0.00%;-0.00%;0.00%
+Usable Acquisition Share =
+DIVIDE(
+    [Usable Acquisition Sessions],
+    [Channel Sessions]
+)
+
+// Home table: FactChannel
+// formatString: 0.00%;-0.00%;0.00%
+Unknown Acquisition Share =
+DIVIDE(
+    [Unknown Acquisition Sessions],
+    [Channel Sessions]
+)
+
+// FactCustomer
+
+// Home table: FactCustomer
+// formatString: 0
+Customer Sessions =
+SUM(FactCustomer[sessions])
+
+// Home table: FactCustomer
+// formatString: 0
+Customer View Sessions =
+SUM(FactCustomer[product_view_sessions])
+
+// Home table: FactCustomer
+// formatString: 0
+Customer Purchasing Sessions =
+SUM(FactCustomer[purchasing_sessions])
+
+// Home table: FactCustomer
+// formatString: 0
+Customer Product View Events =
+SUM(FactCustomer[product_view_events])
+
+// Home table: FactCustomer
+// formatString: 0
+Sessions with Usable Viewed Product IDs =
+SUM(
+    FactCustomer[sessions_with_usable_viewed_product_ids]
+)
+
+// Home table: FactCustomer
+// formatString: 0
+Observed Viewed Product Pairs =
+SUM(
+    FactCustomer[sum_distinct_observed_viewed_product_ids]
+)
+
+// Home table: FactCustomer
+// formatString: 0
+View Events with Usable Product IDs =
+SUM(
+    FactCustomer[view_events_with_usable_product_id]
+)
+
+// Home table: FactCustomer
+// formatString: 0.00%;-0.00%;0.00%
+Customer Session to View Rate =
+DIVIDE(
+    [Customer View Sessions],
+    [Customer Sessions]
+)
+
+// Home table: FactCustomer
+// formatString: 0.00%;-0.00%;0.00%
+Customer Session Purchase Rate =
+DIVIDE(
+    [Customer Purchasing Sessions],
+    [Customer Sessions]
+)
+
+// Home table: FactCustomer
+// formatString: 0.00
+View Events per Session =
+DIVIDE(
+    [Customer Product View Events],
+    [Customer Sessions]
+)
+
+// Home table: FactCustomer
+// formatString: 0.00
+Observed Product Breadth per Covered Session =
+DIVIDE(
+    [Observed Viewed Product Pairs],
+    [Sessions with Usable Viewed Product IDs]
+)
+
+// Home table: FactCustomer
+// formatString: 0.00%;-0.00%;0.00%
+Viewed Product Session Coverage Rate =
+DIVIDE(
+    [Sessions with Usable Viewed Product IDs],
+    [Customer View Sessions]
+)
+
+// Home table: FactCustomer
+// formatString: 0.00%;-0.00%;0.00%
+Viewed Product Event Coverage Rate =
+DIVIDE(
+    [View Events with Usable Product IDs],
+    [Customer Product View Events]
+)
+
+// FactProduct
+
+// Home table: FactProduct
+// formatString: 0
+Stage-Specific Products =
+DISTINCTCOUNT(FactProduct[product_stage_key])
+
+// Home table: FactProduct
+// formatString: 0
+Session-Product-Stage Pairs =
+SUM(FactProduct[product_sessions])
+
+// Home table: FactProduct
+// formatString: 0
+Product Event Occurrences =
+SUM(FactProduct[product_event_count])
+
+// Home table: FactProduct
+// formatString: 0
+Retained Item Entries =
+SUM(FactProduct[item_entries])
+
+// Home table: FactProduct
+// formatString: 0
+Eligible Purchase Item Entries =
+SUM(FactProduct[eligible_purchase_item_entries])
+
+// Home table: FactProduct
+// formatString: 0
+Recorded Units in Eligible Subset =
+SUM(
+    FactProduct[recorded_units_eligible_purchase_subset]
+)
+
+// ================================================================
+// PART 2 — DASHBOARD VISUAL MEASURES (32)
+// ================================================================
+
+// FactFunnel
+
+// Home table: FactFunnel
+// dataCategory: ImageUrl
+// displayFolder: Dashboard visuals
+Dashboard | Conversion Funnel | Header =
+VAR _svg =
+        "<svg xmlns=""http://www.w3.org/2000/svg"" width=""1946"" height=""106"" viewBox=""0 0 1946 106""><g font-family=""Segoe UI,Arial,sans-serif""><rect x=""0"" y=""0"" width=""10"" height=""80"" rx=""5"" fill=""#008080""/><text x=""31"" y=""47"" fill=""#192D3E"" font-weight=""700"" font-size=""50"" text-anchor=""start"">Conversion Funnel</text><text x=""33"" y=""88"" fill=""#5D6C7B"" font-weight=""400"" font-size=""24"" text-anchor=""start"">How sessions progress from product view to purchase</text><text x=""1946"" y=""36"" fill=""#5D6C7B"" font-weight=""700"" font-size=""20"" text-anchor=""end"">NOV 2020 – JAN 2021</text></g></svg>"
+RETURN
+    "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(_svg, "%", "%25"), "#", "%23")
+
+// Home table: FactFunnel
+// dataCategory: ImageUrl
+// displayFolder: Dashboard visuals
+Dashboard | Conversion Funnel | KPI 1 =
+VAR _svg =
+        "<svg xmlns=""http://www.w3.org/2000/svg"" width=""635"" height=""164"" viewBox=""0 0 635 164""><g font-family=""Segoe UI,Arial,sans-serif""><rect x=""0.5"" y=""0.5"" width=""634"" height=""163"" rx=""16"" fill=""#FFFFFF"" stroke=""#D5DDE3"" stroke-width=""1""/><text x=""29"" y=""43"" fill=""#5D6C7B"" font-weight=""700"" font-size=""22"" text-anchor=""start"">Total sessions</text><text x=""29"" y=""108"" fill=""#192D3E"" font-weight=""700"" font-size=""53"" text-anchor=""start"">"
+        & IF(ISBLANK([Funnel Sessions]), "—", FORMAT([Funnel Sessions], "#,##0", "en-US"))
+        & "</text><text x=""29"" y=""143"" fill=""#5D6C7B"" font-weight=""400"" font-size=""20"" text-anchor=""start"">All reconstructed sessions</text></g></svg>"
+RETURN
+    "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(_svg, "%", "%25"), "#", "%23")
+
+// Home table: FactFunnel
+// dataCategory: ImageUrl
+// displayFolder: Dashboard visuals
+Dashboard | Conversion Funnel | KPI 2 =
+VAR _svg =
+        "<svg xmlns=""http://www.w3.org/2000/svg"" width=""635"" height=""164"" viewBox=""0 0 635 164""><g font-family=""Segoe UI,Arial,sans-serif""><rect x=""0.5"" y=""0.5"" width=""634"" height=""163"" rx=""16"" fill=""#FFFFFF"" stroke=""#D5DDE3"" stroke-width=""1""/><text x=""29"" y=""43"" fill=""#5D6C7B"" font-weight=""700"" font-size=""22"" text-anchor=""start"">Purchasing sessions</text><text x=""29"" y=""108"" fill=""#192D3E"" font-weight=""700"" font-size=""53"" text-anchor=""start"">"
+        & IF(ISBLANK([Funnel Purchasing Sessions]), "—", FORMAT([Funnel Purchasing Sessions], "#,##0", "en-US"))
+        & "</text><text x=""29"" y=""143"" fill=""#5D6C7B"" font-weight=""400"" font-size=""20"" text-anchor=""start"">"
+        & IF(ISBLANK([Funnel Session Purchase Rate]), "—", FORMAT([Funnel Session Purchase Rate], "0.00%", "en-US")) & " of all sessions"
+        & "</text></g></svg>"
+RETURN
+    "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(_svg, "%", "%25"), "#", "%23")
+
+// Home table: FactFunnel
+// dataCategory: ImageUrl
+// displayFolder: Dashboard visuals
+Dashboard | Conversion Funnel | KPI 3 =
+VAR _svg =
+        "<svg xmlns=""http://www.w3.org/2000/svg"" width=""635"" height=""164"" viewBox=""0 0 635 164""><g font-family=""Segoe UI,Arial,sans-serif""><rect x=""0.5"" y=""0.5"" width=""634"" height=""163"" rx=""16"" fill=""#FFFFFF"" stroke=""#D5DDE3"" stroke-width=""1""/><rect x=""1"" y=""1"" width=""633"" height=""7"" rx=""3"" fill=""#008080""/><text x=""29"" y=""43"" fill=""#5D6C7B"" font-weight=""700"" font-size=""22"" text-anchor=""start"">View-to-purchase conversion</text><text x=""29"" y=""108"" fill=""#008080"" font-weight=""700"" font-size=""53"" text-anchor=""start"">"
+        & IF(ISBLANK([Strict Funnel Conversion Rate]), "—", FORMAT([Strict Funnel Conversion Rate], "0.00%", "en-US"))
+        & "</text><text x=""29"" y=""143"" fill=""#5D6C7B"" font-weight=""400"" font-size=""20"" text-anchor=""start"">Completed funnel / product-view sessions</text></g></svg>"
+RETURN
+    "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(_svg, "%", "%25"), "#", "%23")
+
+// Home table: FactFunnel
+// dataCategory: ImageUrl
+// displayFolder: Dashboard visuals
+Dashboard | Conversion Funnel | Journey progression =
+VAR _svg =
+        "<svg xmlns=""http://www.w3.org/2000/svg"" width=""1053"" height=""449"" viewBox=""0 0 1053 449""><g font-family=""Segoe UI,Arial,sans-serif""><rect x=""0.5"" y=""0.5"" width=""1052"" height=""448"" rx=""16"" fill=""#FFFFFF"" stroke=""#D5DDE3"" stroke-width=""1""/><text x=""30"" y=""54"" fill=""#192D3E"" font-weight=""700"" font-size=""31"" text-anchor=""start"">Journey progression</text><text x=""30"" y=""87"" fill=""#5D6C7B"" font-weight=""400"" font-size=""20"" text-anchor=""start"">Ordered stages · % of product-view sessions</text><text x=""30"" y=""135"" fill=""#192D3E"" font-weight=""700"" font-size=""23"" text-anchor=""start"">Product view</text><text x=""1022"" y=""135"" fill=""#192D3E"" font-weight=""700"" font-size=""23"" text-anchor=""end"">"
+        & IF(ISBLANK([Funnel View Sessions]), "—", FORMAT([Funnel View Sessions], "#,##0", "en-US")) & "  ·  " & IF(ISBLANK(DIVIDE([Funnel View Sessions], [Funnel View Sessions])), "—", FORMAT(DIVIDE([Funnel View Sessions], [Funnel View Sessions]), "0.00%", "en-US"))
+        & "</text><rect x=""30"" y=""147"" width=""992"" height=""17"" rx=""5"" fill=""#E8EEF2""/><rect x=""30"" y=""147"" width="""
+        & FORMAT(COALESCE(992 * MAX(0, MIN(1, DIVIDE([Funnel View Sessions], [Funnel View Sessions]))), 0), "0.00", "en-US")
+        & """ height=""17"" rx=""5"" fill=""#008080""/><text x=""30"" y=""202"" fill=""#192D3E"" font-weight=""700"" font-size=""23"" text-anchor=""start"">Add to cart</text><text x=""1022"" y=""202"" fill=""#192D3E"" font-weight=""700"" font-size=""23"" text-anchor=""end"">"
+        & IF(ISBLANK([Funnel Cart Sessions]), "—", FORMAT([Funnel Cart Sessions], "#,##0", "en-US")) & "  ·  " & IF(ISBLANK([View to Cart Rate]), "—", FORMAT([View to Cart Rate], "0.00%", "en-US"))
+        & "</text><rect x=""30"" y=""214"" width=""992"" height=""17"" rx=""5"" fill=""#E8EEF2""/><rect x=""30"" y=""214"" width="""
+        & FORMAT(COALESCE(992 * MAX(0, MIN(1, [View to Cart Rate])), 0), "0.##", "en-US")
+        & """ height=""17"" rx=""5"" fill=""#008080""/><text x=""30"" y=""269"" fill=""#192D3E"" font-weight=""700"" font-size=""23"" text-anchor=""start"">Begin checkout</text><text x=""1022"" y=""269"" fill=""#192D3E"" font-weight=""700"" font-size=""23"" text-anchor=""end"">"
+        & IF(ISBLANK([Funnel Checkout Sessions]), "—", FORMAT([Funnel Checkout Sessions], "#,##0", "en-US")) & "  ·  " & IF(ISBLANK(DIVIDE([Funnel Checkout Sessions], [Funnel View Sessions])), "—", FORMAT(DIVIDE([Funnel Checkout Sessions], [Funnel View Sessions]), "0.00%", "en-US"))
+        & "</text><rect x=""30"" y=""281"" width=""992"" height=""17"" rx=""5"" fill=""#E8EEF2""/><rect x=""30"" y=""281"" width="""
+        & FORMAT(COALESCE(992 * MAX(0, MIN(1, DIVIDE([Funnel Checkout Sessions], [Funnel View Sessions]))), 0), "0.##", "en-US")
+        & """ height=""17"" rx=""5"" fill=""#008080""/><text x=""30"" y=""336"" fill=""#008080"" font-weight=""700"" font-size=""23"" text-anchor=""start"">Purchase</text><text x=""1022"" y=""336"" fill=""#008080"" font-weight=""700"" font-size=""23"" text-anchor=""end"">"
+        & IF(ISBLANK([Completed Strict Funnels]), "—", FORMAT([Completed Strict Funnels], "#,##0", "en-US")) & "  ·  " & IF(ISBLANK([Strict Funnel Conversion Rate]), "—", FORMAT([Strict Funnel Conversion Rate], "0.00%", "en-US"))
+        & "</text><rect x=""30"" y=""348"" width=""992"" height=""17"" rx=""5"" fill=""#E8EEF2""/><rect x=""30"" y=""348"" width="""
+        & FORMAT(COALESCE(992 * MAX(0, MIN(1, [Strict Funnel Conversion Rate])), 0), "0.##", "en-US")
+        & """ height=""17"" rx=""5"" fill=""#008080""/><rect x=""30"" y=""385"" width=""992"" height=""1"" rx=""0"" fill=""#D5DDE3""/><text x=""30"" y=""422"" fill=""#5D6C7B"" font-weight=""400"" font-size=""19"" text-anchor=""start"">"
+        & IF(ISBLANK([Purchasing Sessions Outside Strict Funnel]), "—", FORMAT([Purchasing Sessions Outside Strict Funnel], "#,##0", "en-US")) & " purchasing sessions did not complete the strict sequence."
+        & "</text></g></svg>"
+RETURN
+    "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(_svg, "%", "%25"), "#", "%23")
+
+// Home table: FactFunnel
+// dataCategory: ImageUrl
+// displayFolder: Dashboard visuals
+Dashboard | Conversion Funnel | Drop-off panel =
+VAR _svg =
+        "<svg xmlns=""http://www.w3.org/2000/svg"" width=""873"" height=""449"" viewBox=""0 0 873 449""><g font-family=""Segoe UI,Arial,sans-serif""><rect x=""0.5"" y=""0.5"" width=""872"" height=""448"" rx=""16"" fill=""#FFFFFF"" stroke=""#D5DDE3"" stroke-width=""1""/><text x=""30"" y=""54"" fill=""#192D3E"" font-weight=""700"" font-size=""31"" text-anchor=""start"">Where progression stops</text><text x=""30"" y=""87"" fill=""#5D6C7B"" font-weight=""400"" font-size=""20"" text-anchor=""start"">% not reaching the next qualifying stage</text><rect x=""30"" y=""112"" width=""812"" height=""93"" rx=""11"" fill=""#FFF5E7""/><text x=""48"" y=""144"" fill=""#192D3E"" font-weight=""700"" font-size=""23"" text-anchor=""start"">View → cart</text><text x=""823"" y=""146"" fill=""#A56213"" font-weight=""700"" font-size=""25"" text-anchor=""end"">"
+        & IF(ISBLANK([View to Cart Dropoff Rate]), "—", FORMAT([View to Cart Dropoff Rate], "0.00%", "en-US"))
+        & "</text><text x=""48"" y=""174"" fill=""#5D6C7B"" font-weight=""400"" font-size=""19"" text-anchor=""start"">"
+        & IF(ISBLANK([Lost Before Cart]), "—", FORMAT([Lost Before Cart], "#,##0", "en-US")) & " sessions did not progress"
+        & "</text><rect x=""48"" y=""186"" width=""775"" height=""7"" rx=""4"" fill=""#E8EEF2""/><rect x=""48"" y=""186"" width="""
+        & FORMAT(COALESCE(775 * MAX(0, MIN(1, [View to Cart Dropoff Rate])), 0), "0.##", "en-US")
+        & """ height=""7"" rx=""4"" fill=""#A56213""/><rect x=""30"" y=""214"" width=""812"" height=""93"" rx=""11"" fill=""#EFF3F6""/><text x=""48"" y=""246"" fill=""#192D3E"" font-weight=""700"" font-size=""23"" text-anchor=""start"">Cart → checkout</text><text x=""823"" y=""248"" fill=""#192D3E"" font-weight=""700"" font-size=""25"" text-anchor=""end"">"
+        & IF(ISBLANK([Cart to Checkout Dropoff Rate]), "—", FORMAT([Cart to Checkout Dropoff Rate], "0.00%", "en-US"))
+        & "</text><text x=""48"" y=""276"" fill=""#5D6C7B"" font-weight=""400"" font-size=""19"" text-anchor=""start"">"
+        & IF(ISBLANK([Lost Before Checkout]), "—", FORMAT([Lost Before Checkout], "#,##0", "en-US")) & " sessions did not progress"
+        & "</text><rect x=""48"" y=""288"" width=""775"" height=""7"" rx=""4"" fill=""#E8EEF2""/><rect x=""48"" y=""288"" width="""
+        & FORMAT(COALESCE(775 * MAX(0, MIN(1, [Cart to Checkout Dropoff Rate])), 0), "0.##", "en-US")
+        & """ height=""7"" rx=""4"" fill=""#5D6C7B""/><rect x=""30"" y=""316"" width=""812"" height=""93"" rx=""11"" fill=""#EFF3F6""/><text x=""48"" y=""348"" fill=""#192D3E"" font-weight=""700"" font-size=""23"" text-anchor=""start"">Checkout → purchase</text><text x=""823"" y=""350"" fill=""#192D3E"" font-weight=""700"" font-size=""25"" text-anchor=""end"">"
+        & IF(ISBLANK([Checkout Dropoff Rate]), "—", FORMAT([Checkout Dropoff Rate], "0.00%", "en-US"))
+        & "</text><text x=""48"" y=""378"" fill=""#5D6C7B"" font-weight=""400"" font-size=""19"" text-anchor=""start"">"
+        & IF(ISBLANK([Lost Before Purchase]), "—", FORMAT([Lost Before Purchase], "#,##0", "en-US")) & " sessions did not progress"
+        & "</text><rect x=""48"" y=""390"" width=""775"" height=""7"" rx=""4"" fill=""#E8EEF2""/><rect x=""48"" y=""390"" width="""
+        & FORMAT(COALESCE(775 * MAX(0, MIN(1, [Checkout Dropoff Rate])), 0), "0.##", "en-US")
+        & """ height=""7"" rx=""4"" fill=""#5D6C7B""/></g></svg>"
+RETURN
+    "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(_svg, "%", "%25"), "#", "%23")
+
+// Home table: FactFunnel
+// dataCategory: ImageUrl
+// displayFolder: Dashboard visuals
+Dashboard | Conversion Funnel | Insight and coverage =
+VAR _svg =
+        "<svg xmlns=""http://www.w3.org/2000/svg"" width=""1946"" height=""142"" viewBox=""0 0 1946 142""><g font-family=""Segoe UI,Arial,sans-serif""><rect x=""0"" y=""0"" width=""1946"" height=""70"" rx=""10"" fill=""#E4F2F0""/><text x=""23"" y=""33"" fill=""#008080"" font-weight=""700"" font-size=""22"" text-anchor=""start"">Priority for investigation</text><text x=""23"" y=""59"" fill=""#192D3E"" font-weight=""400"" font-size=""20"" text-anchor=""start"">View → cart is the largest observed drop-off in the full period. Check cart-event tracking before investigating product-page friction.</text><rect x=""0"" y=""83"" width=""1946"" height=""60"" rx=""10"" fill=""#FFF5E7""/><text x=""23"" y=""121"" fill=""#A56213"" font-weight=""700"" font-size=""20"" text-anchor=""start"">Data coverage</text><text x=""179"" y=""121"" fill=""#192D3E"" font-weight=""400"" font-size=""20"" text-anchor=""start"">No cart events recorded on 18 November dates (2–15 and 21–24). Observed drop-off may be overstated.</text></g></svg>"
+RETURN
+    "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(_svg, "%", "%25"), "#", "%23")
+
+// Home table: FactFunnel
+// dataCategory: ImageUrl
+// displayFolder: Dashboard visuals
+Dashboard | Conversion Funnel | Footer =
+VAR _svg =
+        "<svg xmlns=""http://www.w3.org/2000/svg"" width=""1946"" height=""35"" viewBox=""0 0 1946 35""><g font-family=""Segoe UI,Arial,sans-serif""><rect x=""0"" y=""0"" width=""1946"" height=""1"" rx=""0"" fill=""#D5DDE3""/><text x=""0"" y=""29"" fill=""#5D6C7B"" font-weight=""400"" font-size=""16"" text-anchor=""start"">GA4 obfuscated sample · Strict session-level funnel · Drop-off is not proof of actual abandonment.</text></g></svg>"
+RETURN
+    "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(_svg, "%", "%25"), "#", "%23")
+
+// FactChannel
+
+// Home table: FactChannel
+// dataCategory: ImageUrl
+// displayFolder: Dashboard visuals
+Dashboard | Channel Performance | Header =
+VAR _svg =
+        "<svg xmlns=""http://www.w3.org/2000/svg"" width=""1946"" height=""106"" viewBox=""0 0 1946 106""><g font-family=""Segoe UI,Arial,sans-serif""><rect x=""0"" y=""0"" width=""10"" height=""80"" rx=""5"" fill=""#008080""/><text x=""31"" y=""47"" fill=""#192D3E"" font-weight=""700"" font-size=""50"" text-anchor=""start"">Channel Performance</text><text x=""33"" y=""88"" fill=""#5D6C7B"" font-weight=""400"" font-size=""24"" text-anchor=""start"">Which recorded acquisition groups bring traffic and purchasing sessions?</text><text x=""1946"" y=""36"" fill=""#5D6C7B"" font-weight=""700"" font-size=""20"" text-anchor=""end"">NOV 2020 – JAN 2021</text></g></svg>"
+RETURN
+    "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(_svg, "%", "%25"), "#", "%23")
+
+// Home table: FactChannel
+// dataCategory: ImageUrl
+// displayFolder: Dashboard visuals
+Dashboard | Channel Performance | KPI 1 =
+VAR _svg =
+        "<svg xmlns=""http://www.w3.org/2000/svg"" width=""635"" height=""164"" viewBox=""0 0 635 164""><g font-family=""Segoe UI,Arial,sans-serif""><rect x=""0.5"" y=""0.5"" width=""634"" height=""163"" rx=""16"" fill=""#FFFFFF"" stroke=""#D5DDE3"" stroke-width=""1""/><text x=""29"" y=""43"" fill=""#5D6C7B"" font-weight=""700"" font-size=""22"" text-anchor=""start"">Total sessions</text><text x=""29"" y=""108"" fill=""#192D3E"" font-weight=""700"" font-size=""53"" text-anchor=""start"">"
+        & IF(ISBLANK([Channel Sessions]), "—", FORMAT([Channel Sessions], "#,##0", "en-US"))
+        & "</text><text x=""29"" y=""143"" fill=""#5D6C7B"" font-weight=""400"" font-size=""20"" text-anchor=""start"">Across all recorded acquisition groups</text></g></svg>"
+RETURN
+    "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(_svg, "%", "%25"), "#", "%23")
+
+// Home table: FactChannel
+// dataCategory: ImageUrl
+// displayFolder: Dashboard visuals
+Dashboard | Channel Performance | KPI 2 =
+VAR _svg =
+        "<svg xmlns=""http://www.w3.org/2000/svg"" width=""635"" height=""164"" viewBox=""0 0 635 164""><g font-family=""Segoe UI,Arial,sans-serif""><rect x=""0.5"" y=""0.5"" width=""634"" height=""163"" rx=""16"" fill=""#FFFFFF"" stroke=""#D5DDE3"" stroke-width=""1""/><text x=""29"" y=""43"" fill=""#5D6C7B"" font-weight=""700"" font-size=""22"" text-anchor=""start"">Purchasing sessions</text><text x=""29"" y=""108"" fill=""#192D3E"" font-weight=""700"" font-size=""53"" text-anchor=""start"">"
+        & IF(ISBLANK([Channel Purchasing Sessions]), "—", FORMAT([Channel Purchasing Sessions], "#,##0", "en-US"))
+        & "</text><text x=""29"" y=""143"" fill=""#5D6C7B"" font-weight=""400"" font-size=""20"" text-anchor=""start"">Sessions with a recorded purchase</text></g></svg>"
+RETURN
+    "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(_svg, "%", "%25"), "#", "%23")
+
+// Home table: FactChannel
+// dataCategory: ImageUrl
+// displayFolder: Dashboard visuals
+Dashboard | Channel Performance | KPI 3 =
+VAR _svg =
+        "<svg xmlns=""http://www.w3.org/2000/svg"" width=""635"" height=""164"" viewBox=""0 0 635 164""><g font-family=""Segoe UI,Arial,sans-serif""><rect x=""0.5"" y=""0.5"" width=""634"" height=""163"" rx=""16"" fill=""#FFFFFF"" stroke=""#D5DDE3"" stroke-width=""1""/><rect x=""1"" y=""1"" width=""633"" height=""7"" rx=""3"" fill=""#008080""/><text x=""29"" y=""43"" fill=""#5D6C7B"" font-weight=""700"" font-size=""22"" text-anchor=""start"">Session purchase rate</text><text x=""29"" y=""108"" fill=""#008080"" font-weight=""700"" font-size=""53"" text-anchor=""start"">"
+        & IF(ISBLANK([Channel Session Purchase Rate]), "—", FORMAT([Channel Session Purchase Rate], "0.00%", "en-US"))
+        & "</text><text x=""29"" y=""143"" fill=""#5D6C7B"" font-weight=""400"" font-size=""20"" text-anchor=""start"">Purchasing sessions / all sessions</text></g></svg>"
+RETURN
+    "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(_svg, "%", "%25"), "#", "%23")
+
+// Home table: FactChannel
+// dataCategory: ImageUrl
+// displayFolder: Dashboard visuals
+Dashboard | Channel Performance | Traffic by group =
+VAR _g0 = CALCULATE([Channel Sessions], KEEPFILTERS(FactChannel[acquisition_source] = "unknown_or_masked"), KEEPFILTERS(FactChannel[acquisition_medium] = "unknown_or_masked"))
+VAR _r0 = DIVIDE(_g0, [Channel Sessions])
+VAR _g1 = CALCULATE([Channel Sessions], KEEPFILTERS(FactChannel[acquisition_source] = "google"), KEEPFILTERS(FactChannel[acquisition_medium] = "organic"))
+VAR _r1 = DIVIDE(_g1, [Channel Sessions])
+VAR _g2 = CALCULATE([Channel Sessions], KEEPFILTERS(FactChannel[acquisition_source] = "(direct)"), KEEPFILTERS(FactChannel[acquisition_medium] = "(none)"))
+VAR _r2 = DIVIDE(_g2, [Channel Sessions])
+VAR _g3 = CALCULATE([Channel Sessions], KEEPFILTERS(FactChannel[acquisition_source] = "shop.googlemerchandisestore.com"), KEEPFILTERS(FactChannel[acquisition_medium] = "referral"))
+VAR _r3 = DIVIDE(_g3, [Channel Sessions])
+VAR _g4 = CALCULATE([Channel Sessions], KEEPFILTERS(FactChannel[acquisition_source] = "google"), KEEPFILTERS(FactChannel[acquisition_medium] = "cpc"))
+VAR _r4 = DIVIDE(_g4, [Channel Sessions])
+VAR _svg =
+        "<svg xmlns=""http://www.w3.org/2000/svg"" width=""1053"" height=""449"" viewBox=""0 0 1053 449""><g font-family=""Segoe UI,Arial,sans-serif""><rect x=""0.5"" y=""0.5"" width=""1052"" height=""448"" rx=""16"" fill=""#FFFFFF"" stroke=""#D5DDE3"" stroke-width=""1""/><text x=""30"" y=""54"" fill=""#192D3E"" font-weight=""700"" font-size=""31"" text-anchor=""start"">Traffic by acquisition group</text><text x=""30"" y=""87"" fill=""#5D6C7B"" font-weight=""400"" font-size=""20"" text-anchor=""start"">Sessions · share of total traffic</text><text x=""30"" y=""131"" fill=""#A56213"" font-weight=""700"" font-size=""22"" text-anchor=""start"">Unknown / masked</text><text x=""1022"" y=""131"" fill=""#A56213"" font-weight=""700"" font-size=""22"" text-anchor=""end"">"
+        & IF(ISBLANK(_g0), "—", FORMAT(_g0, "#,##0", "en-US")) & "  ·  " & IF(ISBLANK(_r0), "—", FORMAT(_r0, "0.00%", "en-US"))
+        & "</text><rect x=""30"" y=""142"" width=""992"" height=""14"" rx=""5"" fill=""#E8EEF2""/><rect x=""30"" y=""142"" width="""
+        & FORMAT(COALESCE(992 * MAX(0, MIN(1, _r0)), 0), "0.##", "en-US")
+        & """ height=""14"" rx=""5"" fill=""#A56213""/><text x=""30"" y=""194"" fill=""#192D3E"" font-weight=""700"" font-size=""22"" text-anchor=""start"">Google / organic</text><text x=""1022"" y=""194"" fill=""#192D3E"" font-weight=""700"" font-size=""22"" text-anchor=""end"">"
+        & IF(ISBLANK(_g1), "—", FORMAT(_g1, "#,##0", "en-US")) & "  ·  " & IF(ISBLANK(_r1), "—", FORMAT(_r1, "0.00%", "en-US"))
+        & "</text><rect x=""30"" y=""205"" width=""992"" height=""14"" rx=""5"" fill=""#E8EEF2""/><rect x=""30"" y=""205"" width="""
+        & FORMAT(COALESCE(992 * MAX(0, MIN(1, _r1)), 0), "0.##", "en-US")
+        & """ height=""14"" rx=""5"" fill=""#008080""/><text x=""30"" y=""257"" fill=""#192D3E"" font-weight=""700"" font-size=""22"" text-anchor=""start"">Direct / none</text><text x=""1022"" y=""257"" fill=""#192D3E"" font-weight=""700"" font-size=""22"" text-anchor=""end"">"
+        & IF(ISBLANK(_g2), "—", FORMAT(_g2, "#,##0", "en-US")) & "  ·  " & IF(ISBLANK(_r2), "—", FORMAT(_r2, "0.00%", "en-US"))
+        & "</text><rect x=""30"" y=""268"" width=""992"" height=""14"" rx=""5"" fill=""#E8EEF2""/><rect x=""30"" y=""268"" width="""
+        & FORMAT(COALESCE(992 * MAX(0, MIN(1, _r2)), 0), "0.##", "en-US")
+        & """ height=""14"" rx=""5"" fill=""#008080""/><text x=""30"" y=""320"" fill=""#192D3E"" font-weight=""700"" font-size=""22"" text-anchor=""start"">Store / referral</text><text x=""1022"" y=""320"" fill=""#192D3E"" font-weight=""700"" font-size=""22"" text-anchor=""end"">"
+        & IF(ISBLANK(_g3), "—", FORMAT(_g3, "#,##0", "en-US")) & "  ·  " & IF(ISBLANK(_r3), "—", FORMAT(_r3, "0.00%", "en-US"))
+        & "</text><rect x=""30"" y=""331"" width=""992"" height=""14"" rx=""5"" fill=""#E8EEF2""/><rect x=""30"" y=""331"" width="""
+        & FORMAT(COALESCE(992 * MAX(0, MIN(1, _r3)), 0), "0.##", "en-US")
+        & """ height=""14"" rx=""5"" fill=""#008080""/><text x=""30"" y=""383"" fill=""#192D3E"" font-weight=""700"" font-size=""22"" text-anchor=""start"">Google / CPC</text><text x=""1022"" y=""383"" fill=""#192D3E"" font-weight=""700"" font-size=""22"" text-anchor=""end"">"
+        & IF(ISBLANK(_g4), "—", FORMAT(_g4, "#,##0", "en-US")) & "  ·  " & IF(ISBLANK(_r4), "—", FORMAT(_r4, "0.00%", "en-US"))
+        & "</text><rect x=""30"" y=""394"" width=""992"" height=""14"" rx=""5"" fill=""#E8EEF2""/><rect x=""30"" y=""394"" width="""
+        & FORMAT(COALESCE(992 * MAX(0, MIN(1, _r4)), 0), "0.##", "en-US")
+        & """ height=""14"" rx=""5"" fill=""#008080""/></g></svg>"
+RETURN
+    "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(_svg, "%", "%25"), "#", "%23")
+
+// Home table: FactChannel
+// dataCategory: ImageUrl
+// displayFolder: Dashboard visuals
+Dashboard | Channel Performance | Conversion by group =
+VAR _g0 = CALCULATE([Channel Purchasing Sessions], KEEPFILTERS(FactChannel[acquisition_source] = "unknown_or_masked"), KEEPFILTERS(FactChannel[acquisition_medium] = "unknown_or_masked"))
+VAR _d0 = CALCULATE([Channel Sessions], KEEPFILTERS(FactChannel[acquisition_source] = "unknown_or_masked"), KEEPFILTERS(FactChannel[acquisition_medium] = "unknown_or_masked"))
+VAR _r0 = DIVIDE(_g0, _d0)
+VAR _g1 = CALCULATE([Channel Purchasing Sessions], KEEPFILTERS(FactChannel[acquisition_source] = "google"), KEEPFILTERS(FactChannel[acquisition_medium] = "organic"))
+VAR _d1 = CALCULATE([Channel Sessions], KEEPFILTERS(FactChannel[acquisition_source] = "google"), KEEPFILTERS(FactChannel[acquisition_medium] = "organic"))
+VAR _r1 = DIVIDE(_g1, _d1)
+VAR _g2 = CALCULATE([Channel Purchasing Sessions], KEEPFILTERS(FactChannel[acquisition_source] = "(direct)"), KEEPFILTERS(FactChannel[acquisition_medium] = "(none)"))
+VAR _d2 = CALCULATE([Channel Sessions], KEEPFILTERS(FactChannel[acquisition_source] = "(direct)"), KEEPFILTERS(FactChannel[acquisition_medium] = "(none)"))
+VAR _r2 = DIVIDE(_g2, _d2)
+VAR _g3 = CALCULATE([Channel Purchasing Sessions], KEEPFILTERS(FactChannel[acquisition_source] = "shop.googlemerchandisestore.com"), KEEPFILTERS(FactChannel[acquisition_medium] = "referral"))
+VAR _d3 = CALCULATE([Channel Sessions], KEEPFILTERS(FactChannel[acquisition_source] = "shop.googlemerchandisestore.com"), KEEPFILTERS(FactChannel[acquisition_medium] = "referral"))
+VAR _r3 = DIVIDE(_g3, _d3)
+VAR _g4 = CALCULATE([Channel Purchasing Sessions], KEEPFILTERS(FactChannel[acquisition_source] = "google"), KEEPFILTERS(FactChannel[acquisition_medium] = "cpc"))
+VAR _d4 = CALCULATE([Channel Sessions], KEEPFILTERS(FactChannel[acquisition_source] = "google"), KEEPFILTERS(FactChannel[acquisition_medium] = "cpc"))
+VAR _r4 = DIVIDE(_g4, _d4)
+VAR _scale = MAX(0.03, CEILING(MAXX({_r0, _r1, _r2, _r3, _r4}, [Value]), 0.01))
+VAR _svg =
+        "<svg xmlns=""http://www.w3.org/2000/svg"" width=""873"" height=""449"" viewBox=""0 0 873 449""><g font-family=""Segoe UI,Arial,sans-serif""><rect x=""0.5"" y=""0.5"" width=""872"" height=""448"" rx=""16"" fill=""#FFFFFF"" stroke=""#D5DDE3"" stroke-width=""1""/><text x=""30"" y=""54"" fill=""#192D3E"" font-weight=""700"" font-size=""31"" text-anchor=""start"">Purchase conversion by group</text><text x=""30"" y=""87"" fill=""#5D6C7B"" font-weight=""400"" font-size=""20"" text-anchor=""start"">"
+        & "Purchasing sessions / group sessions · bars scaled 0–" & IF(ISBLANK(_scale), "—", FORMAT(_scale, "0%", "en-US"))
+        & "</text><text x=""30"" y=""131"" fill=""#A56213"" font-weight=""700"" font-size=""22"" text-anchor=""start"">Unknown / masked</text><text x=""842"" y=""131"" fill=""#A56213"" font-weight=""700"" font-size=""21"" text-anchor=""end"">"
+        & IF(ISBLANK(_g0), "—", FORMAT(_g0, "#,##0", "en-US")) & " purchasing sessions  ·  " & IF(ISBLANK(_r0), "—", FORMAT(_r0, "0.00%", "en-US"))
+        & "</text><rect x=""30"" y=""142"" width=""812"" height=""14"" rx=""5"" fill=""#E8EEF2""/><rect x=""30"" y=""142"" width="""
+        & FORMAT(COALESCE(812 * MAX(0, MIN(1, DIVIDE(_r0, _scale))), 0), "0.##", "en-US")
+        & """ height=""14"" rx=""5"" fill=""#A56213""/><text x=""30"" y=""194"" fill=""#192D3E"" font-weight=""700"" font-size=""22"" text-anchor=""start"">Google / organic</text><text x=""842"" y=""194"" fill=""#192D3E"" font-weight=""700"" font-size=""21"" text-anchor=""end"">"
+        & IF(ISBLANK(_g1), "—", FORMAT(_g1, "#,##0", "en-US")) & " purchasing sessions  ·  " & IF(ISBLANK(_r1), "—", FORMAT(_r1, "0.00%", "en-US"))
+        & "</text><rect x=""30"" y=""205"" width=""812"" height=""14"" rx=""5"" fill=""#E8EEF2""/><rect x=""30"" y=""205"" width="""
+        & FORMAT(COALESCE(812 * MAX(0, MIN(1, DIVIDE(_r1, _scale))), 0), "0.##", "en-US")
+        & """ height=""14"" rx=""5"" fill=""#5D6C7B""/><text x=""30"" y=""257"" fill=""#192D3E"" font-weight=""700"" font-size=""22"" text-anchor=""start"">Direct / none</text><text x=""842"" y=""257"" fill=""#192D3E"" font-weight=""700"" font-size=""21"" text-anchor=""end"">"
+        & IF(ISBLANK(_g2), "—", FORMAT(_g2, "#,##0", "en-US")) & " purchasing sessions  ·  " & IF(ISBLANK(_r2), "—", FORMAT(_r2, "0.00%", "en-US"))
+        & "</text><rect x=""30"" y=""268"" width=""812"" height=""14"" rx=""5"" fill=""#E8EEF2""/><rect x=""30"" y=""268"" width="""
+        & FORMAT(COALESCE(812 * MAX(0, MIN(1, DIVIDE(_r2, _scale))), 0), "0.##", "en-US")
+        & """ height=""14"" rx=""5"" fill=""#5D6C7B""/><text x=""30"" y=""320"" fill=""#008080"" font-weight=""700"" font-size=""22"" text-anchor=""start"">Store / referral</text><text x=""842"" y=""320"" fill=""#008080"" font-weight=""700"" font-size=""21"" text-anchor=""end"">"
+        & IF(ISBLANK(_g3), "—", FORMAT(_g3, "#,##0", "en-US")) & " purchasing sessions  ·  " & IF(ISBLANK(_r3), "—", FORMAT(_r3, "0.00%", "en-US"))
+        & "</text><rect x=""30"" y=""331"" width=""812"" height=""14"" rx=""5"" fill=""#E8EEF2""/><rect x=""30"" y=""331"" width="""
+        & FORMAT(COALESCE(812 * MAX(0, MIN(1, DIVIDE(_r3, _scale))), 0), "0.##", "en-US")
+        & """ height=""14"" rx=""5"" fill=""#008080""/><text x=""30"" y=""383"" fill=""#192D3E"" font-weight=""700"" font-size=""22"" text-anchor=""start"">Google / CPC</text><text x=""842"" y=""383"" fill=""#192D3E"" font-weight=""700"" font-size=""21"" text-anchor=""end"">"
+        & IF(ISBLANK(_g4), "—", FORMAT(_g4, "#,##0", "en-US")) & " purchasing sessions  ·  " & IF(ISBLANK(_r4), "—", FORMAT(_r4, "0.00%", "en-US"))
+        & "</text><rect x=""30"" y=""394"" width=""812"" height=""14"" rx=""5"" fill=""#E8EEF2""/><rect x=""30"" y=""394"" width="""
+        & FORMAT(COALESCE(812 * MAX(0, MIN(1, DIVIDE(_r4, _scale))), 0), "0.##", "en-US")
+        & """ height=""14"" rx=""5"" fill=""#5D6C7B""/></g></svg>"
+RETURN
+    "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(_svg, "%", "%25"), "#", "%23")
+
+// Home table: FactChannel
+// dataCategory: ImageUrl
+// displayFolder: Dashboard visuals
+Dashboard | Channel Performance | Insight and coverage =
+VAR _svg =
+        "<svg xmlns=""http://www.w3.org/2000/svg"" width=""1946"" height=""142"" viewBox=""0 0 1946 142""><g font-family=""Segoe UI,Arial,sans-serif""><rect x=""0"" y=""0"" width=""1946"" height=""70"" rx=""10"" fill=""#E4F2F0""/><text x=""23"" y=""33"" fill=""#008080"" font-weight=""700"" font-size=""22"" text-anchor=""start"">Priority for investigation</text><text x=""23"" y=""59"" fill=""#192D3E"" font-weight=""400"" font-size=""20"" text-anchor=""start"">Store referral has the highest observed purchase rate among known groups in the full period (2.03%). Investigate before changing acquisition strategy.</text><rect x=""0"" y=""83"" width=""1946"" height=""60"" rx=""10"" fill=""#FFF5E7""/><text x=""23"" y=""121"" fill=""#A56213"" font-weight=""700"" font-size=""20"" text-anchor=""start"">Data coverage</text><text x=""179"" y=""121"" fill=""#192D3E"" font-weight=""400"" font-size=""20"" text-anchor=""start"">"
+        & IF(ISBLANK([Unknown Acquisition Share]), "—", FORMAT([Unknown Acquisition Share], "0.00%", "en-US")) & " of sessions have unknown or masked acquisition. Recorded acquisition is not verified session attribution."
+        & "</text></g></svg>"
+RETURN
+    "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(_svg, "%", "%25"), "#", "%23")
+
+// Home table: FactChannel
+// dataCategory: ImageUrl
+// displayFolder: Dashboard visuals
+Dashboard | Channel Performance | Footer =
+VAR _svg =
+        "<svg xmlns=""http://www.w3.org/2000/svg"" width=""1946"" height=""35"" viewBox=""0 0 1946 35""><g font-family=""Segoe UI,Arial,sans-serif""><rect x=""0"" y=""0"" width=""1946"" height=""1"" rx=""0"" fill=""#D5DDE3""/><text x=""0"" y=""29"" fill=""#5D6C7B"" font-weight=""400"" font-size=""16"" text-anchor=""start"">GA4 obfuscated sample · Store referral = shop.googlemerchandisestore.com / referral</text></g></svg>"
+RETURN
+    "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(_svg, "%", "%25"), "#", "%23")
+
+// FactCustomer
+
+// Home table: FactCustomer
+// dataCategory: ImageUrl
+// displayFolder: Dashboard visuals
+Dashboard | Customer Behavior | Header =
+VAR _svg =
+        "<svg xmlns=""http://www.w3.org/2000/svg"" width=""1946"" height=""106"" viewBox=""0 0 1946 106""><g font-family=""Segoe UI,Arial,sans-serif""><rect x=""0"" y=""0"" width=""10"" height=""80"" rx=""5"" fill=""#008080""/><text x=""31"" y=""47"" fill=""#192D3E"" font-weight=""700"" font-size=""50"" text-anchor=""start"">Customer Behavior</text><text x=""33"" y=""88"" fill=""#5D6C7B"" font-weight=""400"" font-size=""24"" text-anchor=""start"">How do first-observed and returning sessions differ in engagement and purchase behavior?</text><text x=""1946"" y=""36"" fill=""#5D6C7B"" font-weight=""700"" font-size=""20"" text-anchor=""end"">NOV 2020 – JAN 2021</text></g></svg>"
+RETURN
+    "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(_svg, "%", "%25"), "#", "%23")
+
+// Home table: FactCustomer
+// dataCategory: ImageUrl
+// displayFolder: Dashboard visuals
+Dashboard | Customer Behavior | KPI 1 =
+VAR _svg =
+        "<svg xmlns=""http://www.w3.org/2000/svg"" width=""635"" height=""164"" viewBox=""0 0 635 164""><g font-family=""Segoe UI,Arial,sans-serif""><rect x=""0.5"" y=""0.5"" width=""634"" height=""163"" rx=""16"" fill=""#FFFFFF"" stroke=""#D5DDE3"" stroke-width=""1""/><text x=""29"" y=""43"" fill=""#5D6C7B"" font-weight=""700"" font-size=""22"" text-anchor=""start"">Total sessions</text><text x=""29"" y=""108"" fill=""#192D3E"" font-weight=""700"" font-size=""53"" text-anchor=""start"">"
+        & IF(ISBLANK([Customer Sessions]), "—", FORMAT([Customer Sessions], "#,##0", "en-US"))
+        & "</text><text x=""29"" y=""143"" fill=""#5B4BA8"" font-weight=""400"" font-size=""20"" text-anchor=""start"">Across both observed visitor segments</text></g></svg>"
+RETURN
+    "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(_svg, "%", "%25"), "#", "%23")
+
+// Home table: FactCustomer
+// dataCategory: ImageUrl
+// displayFolder: Dashboard visuals
+Dashboard | Customer Behavior | KPI 2 =
+VAR _ret = CALCULATE([Customer Sessions], KEEPFILTERS(DimVisitorSegment[visitor_segment] = "returning"))
+VAR _share = DIVIDE(_ret, [Customer Sessions])
+VAR _svg =
+        "<svg xmlns=""http://www.w3.org/2000/svg"" width=""635"" height=""164"" viewBox=""0 0 635 164""><g font-family=""Segoe UI,Arial,sans-serif""><rect x=""0.5"" y=""0.5"" width=""634"" height=""163"" rx=""16"" fill=""#FFFFFF"" stroke=""#D5DDE3"" stroke-width=""1""/><text x=""29"" y=""43"" fill=""#5D6C7B"" font-weight=""700"" font-size=""22"" text-anchor=""start"">Returning sessions</text><text x=""29"" y=""108"" fill=""#192D3E"" font-weight=""700"" font-size=""53"" text-anchor=""start"">"
+        & IF(ISBLANK(_ret), "—", FORMAT(_ret, "#,##0", "en-US"))
+        & "</text><text x=""29"" y=""143"" fill=""#5B4BA8"" font-weight=""400"" font-size=""20"" text-anchor=""start"">"
+        & IF(ISBLANK(_share), "—", FORMAT(_share, "0.00%", "en-US")) & " of all sessions"
+        & "</text></g></svg>"
+RETURN
+    "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(_svg, "%", "%25"), "#", "%23")
+
+// Home table: FactCustomer
+// dataCategory: ImageUrl
+// displayFolder: Dashboard visuals
+Dashboard | Customer Behavior | KPI 3 =
+VAR _svg =
+        "<svg xmlns=""http://www.w3.org/2000/svg"" width=""635"" height=""164"" viewBox=""0 0 635 164""><g font-family=""Segoe UI,Arial,sans-serif""><rect x=""0.5"" y=""0.5"" width=""634"" height=""163"" rx=""16"" fill=""#FFFFFF"" stroke=""#D5DDE3"" stroke-width=""1""/><rect x=""1"" y=""1"" width=""633"" height=""7"" rx=""3"" fill=""#008080""/><text x=""29"" y=""43"" fill=""#5D6C7B"" font-weight=""700"" font-size=""22"" text-anchor=""start"">Session purchase rate</text><text x=""29"" y=""108"" fill=""#008080"" font-weight=""700"" font-size=""53"" text-anchor=""start"">"
+        & IF(ISBLANK([Customer Session Purchase Rate]), "—", FORMAT([Customer Session Purchase Rate], "0.00%", "en-US"))
+        & "</text><text x=""29"" y=""143"" fill=""#5B4BA8"" font-weight=""400"" font-size=""20"" text-anchor=""start"">"
+        & IF(ISBLANK([Customer Purchasing Sessions]), "—", FORMAT([Customer Purchasing Sessions], "#,##0", "en-US")) & " purchasing sessions / all sessions"
+        & "</text></g></svg>"
+RETURN
+    "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(_svg, "%", "%25"), "#", "%23")
+
+// Home table: FactCustomer
+// dataCategory: ImageUrl
+// displayFolder: Dashboard visuals
+Dashboard | Customer Behavior | Visitor segment mix =
+VAR _a0 = CALCULATE([Customer Sessions], KEEPFILTERS(DimVisitorSegment[visitor_segment] = "first_observed"))
+VAR _b0 = CALCULATE([Customer Sessions], KEEPFILTERS(DimVisitorSegment[visitor_segment] = "returning"))
+VAR _r0 = DIVIDE(_a0, [Customer Sessions])
+VAR _q0 = DIVIDE(_b0, [Customer Sessions])
+VAR _a1 = CALCULATE([Customer Purchasing Sessions], KEEPFILTERS(DimVisitorSegment[visitor_segment] = "first_observed"))
+VAR _b1 = CALCULATE([Customer Purchasing Sessions], KEEPFILTERS(DimVisitorSegment[visitor_segment] = "returning"))
+VAR _r1 = DIVIDE(_a1, [Customer Purchasing Sessions])
+VAR _q1 = DIVIDE(_b1, [Customer Purchasing Sessions])
+VAR _svg =
+        "<svg xmlns=""http://www.w3.org/2000/svg"" width=""1053"" height=""449"" viewBox=""0 0 1053 449""><g font-family=""Segoe UI,Arial,sans-serif""><rect x=""0.5"" y=""0.5"" width=""1052"" height=""448"" rx=""16"" fill=""#FFFFFF"" stroke=""#D5DDE3"" stroke-width=""1""/><text x=""30"" y=""54"" fill=""#192D3E"" font-weight=""700"" font-size=""31"" text-anchor=""start"">Visitor segment mix</text><text x=""30"" y=""87"" fill=""#5D6C7B"" font-weight=""400"" font-size=""20"" text-anchor=""start"">Compare share of sessions with share of purchasing sessions</text><rect x=""30"" y=""112"" width=""19"" height=""19"" rx=""4"" fill=""#5B4BA8""/><text x=""58"" y=""128"" fill=""#192D3E"" font-weight=""400"" font-size=""21"" text-anchor=""start"">First observed</text><rect x=""264"" y=""112"" width=""19"" height=""19"" rx=""4"" fill=""#008080""/><text x=""294"" y=""128"" fill=""#192D3E"" font-weight=""400"" font-size=""21"" text-anchor=""start"">Returning</text><text x=""30"" y=""181"" fill=""#192D3E"" font-weight=""700"" font-size=""23"" text-anchor=""start"">All sessions</text><text x=""1022"" y=""181"" fill=""#5B4BA8"" font-weight=""400"" font-size=""20"" text-anchor=""end"">"
+        & IF(ISBLANK([Customer Sessions]), "—", FORMAT([Customer Sessions], "#,##0", "en-US")) & " total"
+        & "</text><rect x=""30"" y=""198"" width=""992"" height=""35"" rx=""5"" fill=""#008080""/><rect x=""30"" y=""198"" width="""
+        & FORMAT(COALESCE(992 * COALESCE(_r0,0), 0), "0.##", "en-US")
+        & """ height=""35"" rx=""0"" fill=""#5B4BA8""/><text x=""44"" y=""225"" fill=""#FFFFFF"" font-weight=""700"" font-size=""20"" text-anchor=""start"">"
+        & IF(ISBLANK(_r0), "—", FORMAT(_r0, "0.00%", "en-US"))
+        & "</text><text x=""1006"" y=""225"" fill=""#FFFFFF"" font-weight=""700"" font-size=""20"" text-anchor=""end"">"
+        & IF(ISBLANK(_q0), "—", FORMAT(_q0, "0.00%", "en-US"))
+        & "</text><text x=""30"" y=""261"" fill=""#5B4BA8"" font-weight=""400"" font-size=""19"" text-anchor=""start"">"
+        & IF(ISBLANK(_a0), "—", FORMAT(_a0, "#,##0", "en-US")) & " first observed"
+        & "</text><text x=""1022"" y=""261"" fill=""#008080"" font-weight=""400"" font-size=""19"" text-anchor=""end"">"
+        & IF(ISBLANK(_b0), "—", FORMAT(_b0, "#,##0", "en-US")) & " returning"
+        & "</text><text x=""30"" y=""308"" fill=""#192D3E"" font-weight=""700"" font-size=""23"" text-anchor=""start"">Purchasing sessions</text><text x=""1022"" y=""308"" fill=""#5D6C7B"" font-weight=""400"" font-size=""20"" text-anchor=""end"">"
+        & IF(ISBLANK([Customer Purchasing Sessions]), "—", FORMAT([Customer Purchasing Sessions], "#,##0", "en-US")) & " total"
+        & "</text><rect x=""30"" y=""325"" width=""992"" height=""35"" rx=""5"" fill=""#008080""/><rect x=""30"" y=""325"" width="""
+        & FORMAT(COALESCE(992 * COALESCE(_r1,0), 0), "0.##", "en-US")
+        & """ height=""35"" rx=""0"" fill=""#5B4BA8""/><text x=""44"" y=""352"" fill=""#FFFFFF"" font-weight=""700"" font-size=""20"" text-anchor=""start"">"
+        & IF(ISBLANK(_r1), "—", FORMAT(_r1, "0.00%", "en-US"))
+        & "</text><text x=""1006"" y=""352"" fill=""#FFFFFF"" font-weight=""700"" font-size=""20"" text-anchor=""end"">"
+        & IF(ISBLANK(_q1), "—", FORMAT(_q1, "0.00%", "en-US"))
+        & "</text><text x=""30"" y=""388"" fill=""#5B4BA8"" font-weight=""400"" font-size=""19"" text-anchor=""start"">"
+        & IF(ISBLANK(_a1), "—", FORMAT(_a1, "#,##0", "en-US")) & " first observed"
+        & "</text><text x=""1022"" y=""388"" fill=""#008080"" font-weight=""400"" font-size=""19"" text-anchor=""end"">"
+        & IF(ISBLANK(_b1), "—", FORMAT(_b1, "#,##0", "en-US")) & " returning"
+        & "</text></g></svg>"
+RETURN
+    "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(_svg, "%", "%25"), "#", "%23")
+
+// Home table: FactCustomer
+// dataCategory: ImageUrl
+// displayFolder: Dashboard visuals
+Dashboard | Customer Behavior | Engagement and conversion =
+VAR _a0 = CALCULATE([View Events per Session], KEEPFILTERS(DimVisitorSegment[visitor_segment] = "first_observed"))
+VAR _b0 = CALCULATE([View Events per Session], KEEPFILTERS(DimVisitorSegment[visitor_segment] = "returning"))
+VAR _scale0 = MAX(2, CEILING(MAX(_a0,_b0), 1))
+VAR _a1 = CALCULATE([Customer Session Purchase Rate], KEEPFILTERS(DimVisitorSegment[visitor_segment] = "first_observed"))
+VAR _b1 = CALCULATE([Customer Session Purchase Rate], KEEPFILTERS(DimVisitorSegment[visitor_segment] = "returning"))
+VAR _scale1 = MAX(0.04, CEILING(MAX(_a1,_b1), 0.01))
+VAR _svg =
+        "<svg xmlns=""http://www.w3.org/2000/svg"" width=""873"" height=""449"" viewBox=""0 0 873 449""><g font-family=""Segoe UI,Arial,sans-serif""><rect x=""0.5"" y=""0.5"" width=""872"" height=""448"" rx=""16"" fill=""#FFFFFF"" stroke=""#D5DDE3"" stroke-width=""1""/><text x=""30"" y=""54"" fill=""#192D3E"" font-weight=""700"" font-size=""31"" text-anchor=""start"">Engagement and conversion</text><text x=""30"" y=""87"" fill=""#5D6C7B"" font-weight=""400"" font-size=""20"" text-anchor=""start"">Compare average viewing activity and purchase likelihood</text><text x=""30"" y=""136"" fill=""#192D3E"" font-weight=""700"" font-size=""23"" text-anchor=""start"">Product-view events per session</text><text x=""842"" y=""131"" fill=""#5D6C7B"" font-weight=""400"" font-size=""15"" text-anchor=""end"">"
+        & "Scale 0–" & IF(ISBLANK(_scale0), "—", FORMAT(_scale0, "0", "en-US"))
+        & "</text><text x=""30"" y=""173"" fill=""#5B4BA8"" font-weight=""700"" font-size=""18"" text-anchor=""start"">First observed</text><rect x=""197"" y=""158"" width=""522"" height=""17"" rx=""5"" fill=""#E8EEF2""/><rect x=""197"" y=""158"" width="""
+        & FORMAT(COALESCE(522 * MAX(0, MIN(1, DIVIDE(_a0,_scale0))), 0), "0.##", "en-US")
+        & """ height=""17"" rx=""5"" fill=""#5B4BA8""/><text x=""842"" y=""174"" fill=""#5B4BA8"" font-weight=""700"" font-size=""23"" text-anchor=""end"">"
+        & IF(ISBLANK(_a0), "—", FORMAT(_a0, "0.00", "en-US"))
+        & "</text><text x=""30"" y=""218"" fill=""#008080"" font-weight=""700"" font-size=""18"" text-anchor=""start"">Returning</text><rect x=""197"" y=""203"" width=""522"" height=""17"" rx=""5"" fill=""#E8EEF2""/><rect x=""197"" y=""203"" width="""
+        & FORMAT(COALESCE(522 * MAX(0, MIN(1, DIVIDE(_b0,_scale0))), 0), "0.00", "en-US")
+        & """ height=""17"" rx=""5"" fill=""#008080""/><text x=""842"" y=""219"" fill=""#008080"" font-weight=""700"" font-size=""23"" text-anchor=""end"">"
+        & IF(ISBLANK(_b0), "—", FORMAT(_b0, "0.00", "en-US"))
+        & "</text><rect x=""30"" y=""253"" width=""812"" height=""1"" rx=""0"" fill=""#D5DDE3""/><text x=""30"" y=""296"" fill=""#192D3E"" font-weight=""700"" font-size=""23"" text-anchor=""start"">Session purchase rate</text><text x=""842"" y=""291"" fill=""#5D6C7B"" font-weight=""400"" font-size=""15"" text-anchor=""end"">"
+        & "Scale 0–" & IF(ISBLANK(_scale1), "—", FORMAT(_scale1, "0%", "en-US"))
+        & "</text><text x=""30"" y=""333"" fill=""#5B4BA8"" font-weight=""700"" font-size=""18"" text-anchor=""start"">First observed</text><rect x=""197"" y=""318"" width=""522"" height=""17"" rx=""5"" fill=""#E8EEF2""/><rect x=""197"" y=""318"" width="""
+        & FORMAT(COALESCE(522 * MAX(0, MIN(1, DIVIDE(_a1,_scale1))), 0), "0.##", "en-US")
+        & """ height=""17"" rx=""5"" fill=""#5B4BA8""/><text x=""842"" y=""334"" fill=""#5B4BA8"" font-weight=""700"" font-size=""23"" text-anchor=""end"">"
+        & IF(ISBLANK(_a1), "—", FORMAT(_a1, "0.00%", "en-US"))
+        & "</text><text x=""30"" y=""378"" fill=""#008080"" font-weight=""700"" font-size=""18"" text-anchor=""start"">Returning</text><rect x=""197"" y=""363"" width=""522"" height=""17"" rx=""5"" fill=""#E8EEF2""/><rect x=""197"" y=""363"" width="""
+        & FORMAT(COALESCE(522 * MAX(0, MIN(1, DIVIDE(_b1,_scale1))), 0), "0.##", "en-US")
+        & """ height=""17"" rx=""5"" fill=""#008080""/><text x=""842"" y=""379"" fill=""#008080"" font-weight=""700"" font-size=""23"" text-anchor=""end"">"
+        & IF(ISBLANK(_b1), "—", FORMAT(_b1, "0.00%", "en-US"))
+        & "</text></g></svg>"
+RETURN
+    "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(_svg, "%", "%25"), "#", "%23")
+
+// Home table: FactCustomer
+// dataCategory: ImageUrl
+// displayFolder: Dashboard visuals
+Dashboard | Customer Behavior | Insight and coverage =
+VAR _svg =
+        "<svg xmlns=""http://www.w3.org/2000/svg"" width=""1946"" height=""142"" viewBox=""0 0 1946 142""><g font-family=""Segoe UI,Arial,sans-serif""><rect x=""0"" y=""0"" width=""1946"" height=""70"" rx=""10"" fill=""#E4F2F0""/><text x=""23"" y=""33"" fill=""#008080"" font-weight=""700"" font-size=""22"" text-anchor=""start"">Priority for investigation</text><text x=""23"" y=""59"" fill=""#192D3E"" font-weight=""400"" font-size=""20"" text-anchor=""start"">"
+        & "Returning sessions have " & IF(ISBLANK(DIVIDE(CALCULATE([Customer Session Purchase Rate], KEEPFILTERS(DimVisitorSegment[visitor_segment] = "returning")),CALCULATE([Customer Session Purchase Rate], KEEPFILTERS(DimVisitorSegment[visitor_segment] = "first_observed")))), "—", FORMAT(DIVIDE(CALCULATE([Customer Session Purchase Rate], KEEPFILTERS(DimVisitorSegment[visitor_segment] = "returning")),CALCULATE([Customer Session Purchase Rate], KEEPFILTERS(DimVisitorSegment[visitor_segment] = "first_observed"))), "0.00", "en-US")) & "× the observed purchase rate of first-observed sessions. Investigate barriers for first-observed sessions."
+        & "</text><rect x=""0"" y=""83"" width=""1946"" height=""60"" rx=""10"" fill=""#FFF5E7""/><text x=""23"" y=""121"" fill=""#A56213"" font-weight=""700"" font-size=""20"" text-anchor=""start"">Data coverage</text><text x=""179"" y=""121"" fill=""#192D3E"" font-weight=""400"" font-size=""20"" text-anchor=""start"">First observed means first recorded session within the sample, not a confirmed new customer. Comparisons are observational.</text></g></svg>"
+RETURN
+    "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(_svg, "%", "%25"), "#", "%23")
+
+// Home table: FactCustomer
+// dataCategory: ImageUrl
+// displayFolder: Dashboard visuals
+Dashboard | Customer Behavior | Footer =
+VAR _svg =
+        "<svg xmlns=""http://www.w3.org/2000/svg"" width=""1946"" height=""35"" viewBox=""0 0 1946 35""><g font-family=""Segoe UI,Arial,sans-serif""><rect x=""0"" y=""0"" width=""1946"" height=""1"" rx=""0"" fill=""#D5DDE3""/><text x=""0"" y=""29"" fill=""#5D6C7B"" font-weight=""400"" font-size=""16"" text-anchor=""start"">GA4 obfuscated sample · Segments describe sessions, not unique customers · Product-view events may repeat within a session.</text></g></svg>"
+RETURN
+    "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(_svg, "%", "%25"), "#", "%23")
+
+// FactProduct
+
+// Home table: FactProduct
+// dataCategory: ImageUrl
+// displayFolder: Dashboard visuals
+Dashboard | Product Performance | Header =
+VAR _svg =
+        "<svg xmlns=""http://www.w3.org/2000/svg"" width=""1946"" height=""106"" viewBox=""0 0 1946 106""><g font-family=""Segoe UI,Arial,sans-serif""><rect x=""0"" y=""0"" width=""10"" height=""80"" rx=""5"" fill=""#008080""/><text x=""31"" y=""47"" fill=""#192D3E"" font-weight=""700"" font-size=""50"" text-anchor=""start"">Product Performance</text><text x=""33"" y=""88"" fill=""#5D6C7B"" font-weight=""400"" font-size=""24"" text-anchor=""start"">Which observed products attract the most activity within a selected journey stage?</text><text x=""1946"" y=""36"" fill=""#5D6C7B"" font-weight=""700"" font-size=""20"" text-anchor=""end"">NOV 2020 – JAN 2021</text></g></svg>"
+RETURN
+    "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(_svg, "%", "%25"), "#", "%23")
+
+// Home table: FactProduct
+// dataCategory: ImageUrl
+// displayFolder: Dashboard visuals
+Dashboard | Product Performance | KPI 1 =
+VAR _stage = SELECTEDVALUE(FactProduct[event_name], "purchase")
+VAR _stageLabel = SWITCH(_stage, "purchase", "purchase", "view_item", "product-view", "add_to_cart", "add-to-cart", "begin_checkout", "checkout", _stage)
+VAR _svg =
+        "<svg xmlns=""http://www.w3.org/2000/svg"" width=""635"" height=""164"" viewBox=""0 0 635 164""><g font-family=""Segoe UI,Arial,sans-serif""><rect x=""0.5"" y=""0.5"" width=""634"" height=""163"" rx=""16"" fill=""#FFFFFF"" stroke=""#D5DDE3"" stroke-width=""1""/><text x=""29"" y=""43"" fill=""#5D6C7B"" font-weight=""700"" font-size=""22"" text-anchor=""start"">Observed product IDs</text><text x=""29"" y=""108"" fill=""#192D3E"" font-weight=""700"" font-size=""53"" text-anchor=""start"">"
+        & IF(ISBLANK(CALCULATE([Stage-Specific Products], FactProduct[event_name] = _stage)), "—", FORMAT(CALCULATE([Stage-Specific Products], FactProduct[event_name] = _stage), "#,##0", "en-US"))
+        & "</text><text x=""29"" y=""143"" fill=""#5D6C7B"" font-weight=""400"" font-size=""20"" text-anchor=""start"">Distinct IDs within the selected stage</text></g></svg>"
+RETURN
+    "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(_svg, "%", "%25"), "#", "%23")
+
+// Home table: FactProduct
+// dataCategory: ImageUrl
+// displayFolder: Dashboard visuals
+Dashboard | Product Performance | KPI 2 =
+VAR _stage = SELECTEDVALUE(FactProduct[event_name], "purchase")
+VAR _stageLabel = SWITCH(_stage, "purchase", "purchase", "view_item", "product-view", "add_to_cart", "add-to-cart", "begin_checkout", "checkout", _stage)
+VAR _svg =
+        "<svg xmlns=""http://www.w3.org/2000/svg"" width=""635"" height=""164"" viewBox=""0 0 635 164""><g font-family=""Segoe UI,Arial,sans-serif""><rect x=""0.5"" y=""0.5"" width=""634"" height=""163"" rx=""16"" fill=""#FFFFFF"" stroke=""#D5DDE3"" stroke-width=""1""/><rect x=""1"" y=""1"" width=""633"" height=""7"" rx=""3"" fill=""#008080""/><text x=""29"" y=""43"" fill=""#5D6C7B"" font-weight=""700"" font-size=""22"" text-anchor=""start"">Session-product pairs</text><text x=""29"" y=""108"" fill=""#008080"" font-weight=""700"" font-size=""53"" text-anchor=""start"">"
+        & IF(ISBLANK(CALCULATE([Session-Product-Stage Pairs], FactProduct[event_name] = _stage)), "—", FORMAT(CALCULATE([Session-Product-Stage Pairs], FactProduct[event_name] = _stage), "#,##0", "en-US"))
+        & "</text><text x=""29"" y=""143"" fill=""#5D6C7B"" font-weight=""400"" font-size=""20"" text-anchor=""start"">One pair per session and product ID</text></g></svg>"
+RETURN
+    "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(_svg, "%", "%25"), "#", "%23")
+
+// Home table: FactProduct
+// dataCategory: ImageUrl
+// displayFolder: Dashboard visuals
+Dashboard | Product Performance | KPI 3 =
+VAR _stage = SELECTEDVALUE(FactProduct[event_name], "purchase")
+VAR _stageLabel = SWITCH(_stage, "purchase", "purchase", "view_item", "product-view", "add_to_cart", "add-to-cart", "begin_checkout", "checkout", _stage)
+VAR _svg =
+        "<svg xmlns=""http://www.w3.org/2000/svg"" width=""635"" height=""164"" viewBox=""0 0 635 164""><g font-family=""Segoe UI,Arial,sans-serif""><rect x=""0.5"" y=""0.5"" width=""634"" height=""163"" rx=""16"" fill=""#FFFFFF"" stroke=""#D5DDE3"" stroke-width=""1""/><text x=""29"" y=""43"" fill=""#5D6C7B"" font-weight=""700"" font-size=""22"" text-anchor=""start"">Event-product occurrences</text><text x=""29"" y=""108"" fill=""#192D3E"" font-weight=""700"" font-size=""53"" text-anchor=""start"">"
+        & IF(ISBLANK(CALCULATE([Product Event Occurrences], FactProduct[event_name] = _stage)), "—", FORMAT(CALCULATE([Product Event Occurrences], FactProduct[event_name] = _stage), "#,##0", "en-US"))
+        & "</text><text x=""29"" y=""143"" fill=""#5D6C7B"" font-weight=""400"" font-size=""20"" text-anchor=""start"">"
+        & "Observed product IDs in " & _stageLabel & " events"
+        & "</text></g></svg>"
+RETURN
+    "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(_svg, "%", "%25"), "#", "%23")
+
+// Home table: FactProduct
+// dataCategory: ImageUrl
+// displayFolder: Dashboard visuals
+Dashboard | Product Performance | Top products =
+VAR _stage = SELECTEDVALUE(FactProduct[event_name], "purchase")
+VAR _stageLabel = SWITCH(_stage, "purchase", "purchase", "view_item", "product-view", "add_to_cart", "add-to-cart", "begin_checkout", "checkout", _stage)
+VAR _products = ADDCOLUMNS(SUMMARIZE(FILTER(FactProduct, FactProduct[event_name] = _stage), FactProduct[product_stage_key], FactProduct[product_label]), "@Pairs", CALCULATE([Session-Product-Stage Pairs]))
+VAR _top = TOPN(5, _products, [@Pairs], DESC, FactProduct[product_stage_key], ASC)
+VAR _max = MAXX(_top, [@Pairs])
+VAR _scale = MAX(50, CEILING(_max, SWITCH(TRUE(), _max <= 500, 50, _max <= 5000, 500, _max <= 50000, 5000, 50000)))
+VAR _total = CALCULATE([Session-Product-Stage Pairs], FactProduct[event_name] = _stage)
+VAR _ids = CALCULATE([Stage-Specific Products], FactProduct[event_name] = _stage)
+VAR _topCount = COUNTROWS(_top)
+VAR _topPairs = SUMX(_top, [@Pairs])
+VAR _topShare = DIVIDE(_topPairs, _total)
+VAR _other = _total - _topPairs
+VAR _otherShare = DIVIDE(_other, _total)
+VAR _row1 = TOPN(1, _top, [@Pairs], DESC, FactProduct[product_stage_key], ASC)
+VAR _v1 = MAXX(_row1, [@Pairs])
+VAR _label1 = COALESCE(MAXX(_row1, FactProduct[product_label]), "")
+VAR _cap1 = IF(LEN(_label1) > 0, CONCATENATEX(GENERATESERIES(1, LEN(_label1)), VAR _pos = [Value] VAR _ch = MID(_label1, _pos, 1) RETURN IF(_pos = 1 || MID(" " & _label1, _pos, 1) = " ", UPPER(_ch), _ch), "", [Value], ASC), "")
+VAR _row2 = EXCEPT(TOPN(2, _top, [@Pairs], DESC, FactProduct[product_stage_key], ASC), TOPN(1, _top, [@Pairs], DESC, FactProduct[product_stage_key], ASC))
+VAR _v2 = MAXX(_row2, [@Pairs])
+VAR _label2 = COALESCE(MAXX(_row2, FactProduct[product_label]), "")
+VAR _cap2 = IF(LEN(_label2) > 0, CONCATENATEX(GENERATESERIES(1, LEN(_label2)), VAR _pos = [Value] VAR _ch = MID(_label2, _pos, 1) RETURN IF(_pos = 1 || MID(" " & _label2, _pos, 1) = " ", UPPER(_ch), _ch), "", [Value], ASC), "")
+VAR _row3 = EXCEPT(TOPN(3, _top, [@Pairs], DESC, FactProduct[product_stage_key], ASC), TOPN(2, _top, [@Pairs], DESC, FactProduct[product_stage_key], ASC))
+VAR _v3 = MAXX(_row3, [@Pairs])
+VAR _label3 = COALESCE(MAXX(_row3, FactProduct[product_label]), "")
+VAR _cap3 = IF(LEN(_label3) > 0, CONCATENATEX(GENERATESERIES(1, LEN(_label3)), VAR _pos = [Value] VAR _ch = MID(_label3, _pos, 1) RETURN IF(_pos = 1 || MID(" " & _label3, _pos, 1) = " ", UPPER(_ch), _ch), "", [Value], ASC), "")
+VAR _row4 = EXCEPT(TOPN(4, _top, [@Pairs], DESC, FactProduct[product_stage_key], ASC), TOPN(3, _top, [@Pairs], DESC, FactProduct[product_stage_key], ASC))
+VAR _v4 = MAXX(_row4, [@Pairs])
+VAR _label4 = COALESCE(MAXX(_row4, FactProduct[product_label]), "")
+VAR _cap4 = IF(LEN(_label4) > 0, CONCATENATEX(GENERATESERIES(1, LEN(_label4)), VAR _pos = [Value] VAR _ch = MID(_label4, _pos, 1) RETURN IF(_pos = 1 || MID(" " & _label4, _pos, 1) = " ", UPPER(_ch), _ch), "", [Value], ASC), "")
+VAR _row5 = EXCEPT(TOPN(5, _top, [@Pairs], DESC, FactProduct[product_stage_key], ASC), TOPN(4, _top, [@Pairs], DESC, FactProduct[product_stage_key], ASC))
+VAR _v5 = MAXX(_row5, [@Pairs])
+VAR _label5 = COALESCE(MAXX(_row5, FactProduct[product_label]), "")
+VAR _cap5 = IF(LEN(_label5) > 0, CONCATENATEX(GENERATESERIES(1, LEN(_label5)), VAR _pos = [Value] VAR _ch = MID(_label5, _pos, 1) RETURN IF(_pos = 1 || MID(" " & _label5, _pos, 1) = " ", UPPER(_ch), _ch), "", [Value], ASC), "")
+VAR _svg =
+        "<svg xmlns=""http://www.w3.org/2000/svg"" width=""1053"" height=""449"" viewBox=""0 0 1053 449""><g font-family=""Segoe UI,Arial,sans-serif""><rect x=""0.5"" y=""0.5"" width=""1052"" height=""448"" rx=""16"" fill=""#FFFFFF"" stroke=""#D5DDE3"" stroke-width=""1""/><text x=""30"" y=""54"" fill=""#192D3E"" font-weight=""700"" font-size=""31"" text-anchor=""start"">Top 5 products</text><text x=""30"" y=""87"" fill=""#5D6C7B"" font-weight=""400"" font-size=""20"" text-anchor=""start"">"
+        & "Ranked by " & _stageLabel & "-stage sessions per product · scale 0–" & IF(ISBLANK(_scale), "—", FORMAT(_scale, "#,##0", "en-US"))
+        & "</text><text x=""30"" y=""135"" fill=""#192D3E"" font-weight=""700"" font-size=""20"" text-anchor=""start"">"
+        & SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(COALESCE(IF(LEN(_cap1) > 86, LEFT(_cap1, 83) & "…", _cap1), ""), "&", "&amp;"), "<", "&lt;"), ">", "&gt;")
+        & "</text><text x=""1022"" y=""135"" fill=""#008080"" font-weight=""700"" font-size=""22"" text-anchor=""end"">"
+        & IF(ISBLANK(_v1), "—", FORMAT(_v1, "#,##0", "en-US"))
+        & "</text><rect x=""30"" y=""145"" width=""992"" height=""14"" rx=""5"" fill=""#E8EEF2""/><rect x=""30"" y=""145"" width="""
+        & FORMAT(COALESCE(992 * MAX(0, MIN(1, DIVIDE(_v1,_scale))), 0), "0.##", "en-US")
+        & """ height=""14"" rx=""5"" fill=""#008080""/><text x=""30"" y=""198"" fill=""#192D3E"" font-weight=""700"" font-size=""20"" text-anchor=""start"">"
+        & SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(COALESCE(IF(LEN(_cap2) > 86, LEFT(_cap2, 83) & "…", _cap2), ""), "&", "&amp;"), "<", "&lt;"), ">", "&gt;")
+        & "</text><text x=""1022"" y=""198"" fill=""#008080"" font-weight=""700"" font-size=""22"" text-anchor=""end"">"
+        & IF(ISBLANK(_v2), "—", FORMAT(_v2, "#,##0", "en-US"))
+        & "</text><rect x=""30"" y=""208"" width=""992"" height=""14"" rx=""5"" fill=""#E8EEF2""/><rect x=""30"" y=""208"" width="""
+        & FORMAT(COALESCE(992 * MAX(0, MIN(1, DIVIDE(_v2,_scale))), 0), "0.##", "en-US")
+        & """ height=""14"" rx=""5"" fill=""#008080""/><text x=""30"" y=""261"" fill=""#192D3E"" font-weight=""700"" font-size=""20"" text-anchor=""start"">"
+        & SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(COALESCE(IF(LEN(_cap3) > 86, LEFT(_cap3, 83) & "…", _cap3), ""), "&", "&amp;"), "<", "&lt;"), ">", "&gt;")
+        & "</text><text x=""1022"" y=""261"" fill=""#008080"" font-weight=""700"" font-size=""22"" text-anchor=""end"">"
+        & IF(ISBLANK(_v3), "—", FORMAT(_v3, "#,##0", "en-US"))
+        & "</text><rect x=""30"" y=""271"" width=""992"" height=""14"" rx=""5"" fill=""#E8EEF2""/><rect x=""30"" y=""271"" width="""
+        & FORMAT(COALESCE(992 * MAX(0, MIN(1, DIVIDE(_v3,_scale))), 0), "0.##", "en-US")
+        & """ height=""14"" rx=""5"" fill=""#008080""/><text x=""30"" y=""324"" fill=""#192D3E"" font-weight=""700"" font-size=""20"" text-anchor=""start"">"
+        & SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(COALESCE(IF(LEN(_cap4) > 86, LEFT(_cap4, 83) & "…", _cap4), ""), "&", "&amp;"), "<", "&lt;"), ">", "&gt;")
+        & "</text><text x=""1022"" y=""324"" fill=""#008080"" font-weight=""700"" font-size=""22"" text-anchor=""end"">"
+        & IF(ISBLANK(_v4), "—", FORMAT(_v4, "#,##0", "en-US"))
+        & "</text><rect x=""30"" y=""334"" width=""992"" height=""14"" rx=""5"" fill=""#E8EEF2""/><rect x=""30"" y=""334"" width="""
+        & FORMAT(COALESCE(992 * MAX(0, MIN(1, DIVIDE(_v4,_scale))), 0), "0.##", "en-US")
+        & """ height=""14"" rx=""5"" fill=""#008080""/><text x=""30"" y=""387"" fill=""#192D3E"" font-weight=""700"" font-size=""20"" text-anchor=""start"">"
+        & SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(COALESCE(IF(LEN(_cap5) > 86, LEFT(_cap5, 83) & "…", _cap5), ""), "&", "&amp;"), "<", "&lt;"), ">", "&gt;")
+        & "</text><text x=""1022"" y=""387"" fill=""#008080"" font-weight=""700"" font-size=""22"" text-anchor=""end"">"
+        & IF(ISBLANK(_v5), "—", FORMAT(_v5, "#,##0", "en-US"))
+        & "</text><rect x=""30"" y=""397"" width=""992"" height=""14"" rx=""5"" fill=""#E8EEF2""/><rect x=""30"" y=""397"" width="""
+        & FORMAT(COALESCE(992 * MAX(0, MIN(1, DIVIDE(_v5,_scale))), 0), "0.##", "en-US")
+        & """ height=""14"" rx=""5"" fill=""#008080""/></g></svg>"
+RETURN
+    "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(_svg, "%", "%25"), "#", "%23")
+
+// Home table: FactProduct
+// dataCategory: ImageUrl
+// displayFolder: Dashboard visuals
+Dashboard | Product Performance | Activity concentration =
+VAR _stage = SELECTEDVALUE(FactProduct[event_name], "purchase")
+VAR _stageLabel = SWITCH(_stage, "purchase", "purchase", "view_item", "product-view", "add_to_cart", "add-to-cart", "begin_checkout", "checkout", _stage)
+VAR _products = ADDCOLUMNS(SUMMARIZE(FILTER(FactProduct, FactProduct[event_name] = _stage), FactProduct[product_stage_key], FactProduct[product_label]), "@Pairs", CALCULATE([Session-Product-Stage Pairs]))
+VAR _top = TOPN(5, _products, [@Pairs], DESC, FactProduct[product_stage_key], ASC)
+VAR _max = MAXX(_top, [@Pairs])
+VAR _scale = MAX(50, CEILING(_max, SWITCH(TRUE(), _max <= 500, 50, _max <= 5000, 500, _max <= 50000, 5000, 50000)))
+VAR _total = CALCULATE([Session-Product-Stage Pairs], FactProduct[event_name] = _stage)
+VAR _ids = CALCULATE([Stage-Specific Products], FactProduct[event_name] = _stage)
+VAR _topCount = COUNTROWS(_top)
+VAR _topPairs = SUMX(_top, [@Pairs])
+VAR _topShare = DIVIDE(_topPairs, _total)
+VAR _other = _total - _topPairs
+VAR _otherShare = DIVIDE(_other, _total)
+VAR _svg =
+        "<svg xmlns=""http://www.w3.org/2000/svg"" width=""873"" height=""449"" viewBox=""0 0 873 449""><g font-family=""Segoe UI,Arial,sans-serif""><rect x=""0.5"" y=""0.5"" width=""872"" height=""448"" rx=""16"" fill=""#FFFFFF"" stroke=""#D5DDE3"" stroke-width=""1""/><text x=""30"" y=""54"" fill=""#192D3E"" font-weight=""700"" font-size=""31"" text-anchor=""start"">Activity concentration</text><text x=""30"" y=""87"" fill=""#5D6C7B"" font-weight=""400"" font-size=""20"" text-anchor=""start"">Share of selected-stage session-product pairs</text><text x=""30"" y=""165"" fill=""#008080"" font-weight=""700"" font-size=""49"" text-anchor=""start"">"
+        & IF(ISBLANK(_topShare), "—", FORMAT(_topShare, "0.00%", "en-US"))
+        & "</text><text x=""30"" y=""203"" fill=""#5D6C7B"" font-weight=""400"" font-size=""21"" text-anchor=""start"">of pairs involve the top 5 observed products</text><rect x=""30"" y=""230"" width=""812"" height=""31"" rx=""5"" fill=""#5D6C7B""/><rect x=""30"" y=""230"" width="""
+        & FORMAT(COALESCE(812 * COALESCE(_topShare,0), 0), "0.##", "en-US")
+        & """ height=""31"" rx=""5"" fill=""#008080""/><rect x=""30"" y=""284"" width=""16"" height=""16"" rx=""3"" fill=""#008080""/><text x=""60"" y=""300"" fill=""#192D3E"" font-weight=""700"" font-size=""22"" text-anchor=""start"">Top 5 products</text><text x=""842"" y=""300"" fill=""#008080"" font-weight=""700"" font-size=""22"" text-anchor=""end"">"
+        & IF(ISBLANK(_topPairs), "—", FORMAT(_topPairs, "#,##0", "en-US")) & "  ·  " & IF(ISBLANK(_topShare), "—", FORMAT(_topShare, "0.00%", "en-US"))
+        & "</text><rect x=""30"" y=""329"" width=""16"" height=""16"" rx=""3"" fill=""#5D6C7B""/><text x=""60"" y=""345"" fill=""#192D3E"" font-weight=""700"" font-size=""22"" text-anchor=""start"">"
+        & "Other " & IF(ISBLANK(_ids - _topCount), "—", FORMAT(_ids - _topCount, "#,##0", "en-US")) & " products"
+        & "</text><text x=""842"" y=""345"" fill=""#5D6C7B"" font-weight=""700"" font-size=""22"" text-anchor=""end"">"
+        & IF(ISBLANK(_other), "—", FORMAT(_other, "#,##0", "en-US")) & "  ·  " & IF(ISBLANK(_otherShare), "—", FORMAT(_otherShare, "0.00%", "en-US"))
+        & "</text><rect x=""30"" y=""375"" width=""812"" height=""1"" rx=""0"" fill=""#D5DDE3""/><text x=""30"" y=""412"" fill=""#5D6C7B"" font-weight=""400"" font-size=""19"" text-anchor=""start"">"
+        & "Top-ranked product accounts for " & IF(ISBLANK(DIVIDE(_max,_total)), "—", FORMAT(DIVIDE(_max,_total), "0.00%", "en-US")) & " of all " & _stageLabel & "-stage pairs."
+        & "</text></g></svg>"
+RETURN
+    "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(_svg, "%", "%25"), "#", "%23")
+
+// Home table: FactProduct
+// dataCategory: ImageUrl
+// displayFolder: Dashboard visuals
+Dashboard | Product Performance | Insight and coverage =
+VAR _svg =
+        "<svg xmlns=""http://www.w3.org/2000/svg"" width=""1946"" height=""142"" viewBox=""0 0 1946 142""><g font-family=""Segoe UI,Arial,sans-serif""><rect x=""0"" y=""0"" width=""1946"" height=""70"" rx=""10"" fill=""#E4F2F0""/><text x=""23"" y=""33"" fill=""#008080"" font-weight=""700"" font-size=""22"" text-anchor=""start"">Priority for investigation</text><text x=""23"" y=""59"" fill=""#192D3E"" font-weight=""400"" font-size=""20"" text-anchor=""start"">Purchase-stage activity is spread across many observed products in the full period. Review a broader set rather than focusing only on the top five.</text><rect x=""0"" y=""83"" width=""1946"" height=""60"" rx=""10"" fill=""#FFF5E7""/><text x=""23"" y=""121"" fill=""#A56213"" font-weight=""700"" font-size=""20"" text-anchor=""start"">Data coverage</text><text x=""179"" y=""121"" fill=""#192D3E"" font-weight=""400"" font-size=""20"" text-anchor=""start"">Product IDs are inconsistent across stages. Compare products within one stage only; do not infer product conversion or verified sales.</text></g></svg>"
+RETURN
+    "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(_svg, "%", "%25"), "#", "%23")
+
+// Home table: FactProduct
+// dataCategory: ImageUrl
+// displayFolder: Dashboard visuals
+Dashboard | Product Performance | Footer =
+VAR _svg =
+        "<svg xmlns=""http://www.w3.org/2000/svg"" width=""1946"" height=""35"" viewBox=""0 0 1946 35""><g font-family=""Segoe UI,Arial,sans-serif""><rect x=""0"" y=""0"" width=""1946"" height=""1"" rx=""0"" fill=""#D5DDE3""/><text x=""0"" y=""29"" fill=""#5D6C7B"" font-weight=""400"" font-size=""16"" text-anchor=""start"">GA4 obfuscated sample · Counts are session-product pairs or event-product occurrences, not unique shopping sessions or units sold.</text></g></svg>"
+RETURN
+    "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(_svg, "%", "%25"), "#", "%23")

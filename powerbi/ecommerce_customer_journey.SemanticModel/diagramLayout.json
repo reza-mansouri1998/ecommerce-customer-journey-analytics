@@ -1,0 +1,113 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 712
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 381.34908145901551,
+            "y": 756.955038559084
+          },
+          "nodeIndex": "DimDate",
+          "nodeLineageTag": "63a6bb0f-d934-4831-870f-ed65a2eda1b6",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 94.321395618336282,
+            "y": 556.27330967977309
+          },
+          "nodeIndex": "DimDevice",
+          "nodeLineageTag": "ac89d3e6-bc6c-40d4-bbd4-612594ff99a7",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 640.27019214839117,
+            "y": -50
+          },
+          "nodeIndex": "DimVisitorSegment",
+          "nodeLineageTag": "df4c6adb-ceb3-41cb-98ee-c6111c041bcd",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": 809.49006059721853
+          },
+          "nodeIndex": "FactChannel",
+          "nodeLineageTag": "c00ac8b4-5a0e-4e15-93af-9335e3eec922",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 362.5482596055981,
+            "y": 203.15088720669405
+          },
+          "nodeIndex": "FactCustomer",
+          "nodeLineageTag": "a986eb63-15f5-4b27-8b90-f8c1f6478f09",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 666.60933498834186,
+            "y": 671.6376990296601
+          },
+          "nodeIndex": "FactFunnel",
+          "nodeLineageTag": "7c18c2c7-ec18-4a8e-8a35-a3af8c7d6a9e",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 606.2801247810728,
+            "y": 1058.4055702721816
+          },
+          "nodeIndex": "FactProduct",
+          "nodeLineageTag": "7516511e-31c4-4f4d-97c4-c93ca03b7102",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

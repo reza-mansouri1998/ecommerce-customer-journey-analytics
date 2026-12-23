@@ -1,0 +1,27 @@
+table DimVisitorSegment
+	lineageTag: df4c6adb-ceb3-41cb-98ee-c6111c041bcd
+
+	column visitor_segment
+		lineageTag: 4dc1ff0b-c723-42da-a5f4-ed42dac6d62c
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [visitor_segment]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimVisitorSegment = calculated
+		mode: import
+		source = ```
+				
+				DATATABLE(
+				    "visitor_segment", STRING,
+				    {
+				        {"first_observed"},
+				        {"returning"}
+				    }
+				)
+				
+				```
+
+	annotation PBI_Id = 8451583859d64f0293690ff0d2cdc508
+

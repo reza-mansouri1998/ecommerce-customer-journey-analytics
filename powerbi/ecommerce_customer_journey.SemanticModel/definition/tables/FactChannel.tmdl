@@ -1,0 +1,317 @@
+table FactChannel
+	lineageTag: c00ac8b4-5a0e-4e15-93af-9335e3eec922
+
+	measure 'Channel Sessions' =
+			
+			SUM(FactChannel[sessions])
+		formatString: 0
+		lineageTag: 219f778e-d965-4a27-9ace-77c911a014e3
+
+	measure 'Channel View Sessions' =
+			
+			SUM(FactChannel[product_view_sessions])
+		formatString: 0
+		lineageTag: 5286897f-bcc3-4755-a645-fce0d5cc940d
+
+	measure 'Channel Purchasing Sessions' =
+			
+			SUM(FactChannel[purchasing_sessions])
+		formatString: 0
+		lineageTag: 4474610f-f925-4203-997c-2c4d351ce131
+
+	measure 'Channel Session to View Rate' =
+			
+			DIVIDE(
+			    [Channel View Sessions],
+			    [Channel Sessions]
+			)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 77ded29c-ed04-42b7-9245-77aa7590d96a
+
+	measure 'Channel Session Purchase Rate' =
+			
+			DIVIDE(
+			    [Channel Purchasing Sessions],
+			    [Channel Sessions]
+			)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 354ab06f-aecb-4bc7-8e02-f90d23543549
+
+	measure 'Usable Acquisition Sessions' =
+			
+			COALESCE(
+			    CALCULATE(
+			        [Channel Sessions],
+			        KEEPFILTERS(
+			            FactChannel[acquisition_status] = "usable"
+			        )
+			    ),
+			    0
+			)
+		formatString: 0
+		lineageTag: 14c40b16-d1e0-4c41-8d35-4daee0b0b3ed
+
+	measure 'Unknown Acquisition Sessions' =
+			
+			COALESCE(
+			    CALCULATE(
+			        [Channel Sessions],
+			        KEEPFILTERS(
+			            FactChannel[acquisition_status] = "unknown_or_masked"
+			        )
+			    ),
+			    0
+			)
+		formatString: 0
+		lineageTag: 2c027cac-9af8-480d-8f25-8c26dda50b0e
+
+	measure 'Usable Acquisition Share' =
+			
+			DIVIDE(
+			    [Usable Acquisition Sessions],
+			    [Channel Sessions]
+			)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 587807a8-98de-45b6-b2f2-40e289aeb394
+
+	measure 'Unknown Acquisition Share' =
+			
+			DIVIDE(
+			    [Unknown Acquisition Sessions],
+			    [Channel Sessions]
+			)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 1d5f3da2-71fc-48c5-8379-3addd1556c89
+
+	measure 'Dashboard | Channel Performance | Header' =
+			VAR _svg =
+			        "<svg xmlns=""http://www.w3.org/2000/svg"" width=""1946"" height=""106"" viewBox=""0 0 1946 106""><g font-family=""Segoe UI,Arial,sans-serif""><rect x=""0"" y=""0"" width=""10"" height=""80"" rx=""5"" fill=""#008080""/><text x=""31"" y=""47"" fill=""#192D3E"" font-weight=""700"" font-size=""50"" text-anchor=""start"">Channel Performance</text><text x=""33"" y=""88"" fill=""#5D6C7B"" font-weight=""400"" font-size=""24"" text-anchor=""start"">Which recorded acquisition groups bring traffic and purchasing sessions?</text><text x=""1946"" y=""36"" fill=""#5D6C7B"" font-weight=""700"" font-size=""20"" text-anchor=""end"">NOV 2020 – JAN 2021</text></g></svg>"
+			RETURN
+			    "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(_svg, "%", "%25"), "#", "%23")
+		displayFolder: Dashboard visuals
+		lineageTag: 2c5c5591-6262-55a7-9c59-45852b1a03e1
+		dataCategory: ImageUrl
+
+	measure 'Dashboard | Channel Performance | KPI 1' =
+			VAR _svg =
+			        "<svg xmlns=""http://www.w3.org/2000/svg"" width=""635"" height=""164"" viewBox=""0 0 635 164""><g font-family=""Segoe UI,Arial,sans-serif""><rect x=""0.5"" y=""0.5"" width=""634"" height=""163"" rx=""16"" fill=""#FFFFFF"" stroke=""#D5DDE3"" stroke-width=""1""/><text x=""29"" y=""43"" fill=""#5D6C7B"" font-weight=""700"" font-size=""22"" text-anchor=""start"">Total sessions</text><text x=""29"" y=""108"" fill=""#192D3E"" font-weight=""700"" font-size=""53"" text-anchor=""start"">"
+			        & IF(ISBLANK([Channel Sessions]), "—", FORMAT([Channel Sessions], "#,##0", "en-US"))
+			        & "</text><text x=""29"" y=""143"" fill=""#5D6C7B"" font-weight=""400"" font-size=""20"" text-anchor=""start"">Across all recorded acquisition groups</text></g></svg>"
+			RETURN
+			    "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(_svg, "%", "%25"), "#", "%23")
+		displayFolder: Dashboard visuals
+		lineageTag: 44aee2a3-7123-5c21-a9ec-eaf5eb17d724
+		dataCategory: ImageUrl
+
+	measure 'Dashboard | Channel Performance | KPI 2' =
+			VAR _svg =
+			        "<svg xmlns=""http://www.w3.org/2000/svg"" width=""635"" height=""164"" viewBox=""0 0 635 164""><g font-family=""Segoe UI,Arial,sans-serif""><rect x=""0.5"" y=""0.5"" width=""634"" height=""163"" rx=""16"" fill=""#FFFFFF"" stroke=""#D5DDE3"" stroke-width=""1""/><text x=""29"" y=""43"" fill=""#5D6C7B"" font-weight=""700"" font-size=""22"" text-anchor=""start"">Purchasing sessions</text><text x=""29"" y=""108"" fill=""#192D3E"" font-weight=""700"" font-size=""53"" text-anchor=""start"">"
+			        & IF(ISBLANK([Channel Purchasing Sessions]), "—", FORMAT([Channel Purchasing Sessions], "#,##0", "en-US"))
+			        & "</text><text x=""29"" y=""143"" fill=""#5D6C7B"" font-weight=""400"" font-size=""20"" text-anchor=""start"">Sessions with a recorded purchase</text></g></svg>"
+			RETURN
+			    "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(_svg, "%", "%25"), "#", "%23")
+		displayFolder: Dashboard visuals
+		lineageTag: fa40c274-9616-59a7-8ea8-2f68fee9e909
+		dataCategory: ImageUrl
+
+	measure 'Dashboard | Channel Performance | KPI 3' =
+			VAR _svg =
+			        "<svg xmlns=""http://www.w3.org/2000/svg"" width=""635"" height=""164"" viewBox=""0 0 635 164""><g font-family=""Segoe UI,Arial,sans-serif""><rect x=""0.5"" y=""0.5"" width=""634"" height=""163"" rx=""16"" fill=""#FFFFFF"" stroke=""#D5DDE3"" stroke-width=""1""/><rect x=""1"" y=""1"" width=""633"" height=""7"" rx=""3"" fill=""#008080""/><text x=""29"" y=""43"" fill=""#5D6C7B"" font-weight=""700"" font-size=""22"" text-anchor=""start"">Session purchase rate</text><text x=""29"" y=""108"" fill=""#008080"" font-weight=""700"" font-size=""53"" text-anchor=""start"">"
+			        & IF(ISBLANK([Channel Session Purchase Rate]), "—", FORMAT([Channel Session Purchase Rate], "0.00%", "en-US"))
+			        & "</text><text x=""29"" y=""143"" fill=""#5D6C7B"" font-weight=""400"" font-size=""20"" text-anchor=""start"">Purchasing sessions / all sessions</text></g></svg>"
+			RETURN
+			    "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(_svg, "%", "%25"), "#", "%23")
+		displayFolder: Dashboard visuals
+		lineageTag: 8e649478-2ba0-5d9a-9cd6-63d3d0bf44e1
+		dataCategory: ImageUrl
+
+	measure 'Dashboard | Channel Performance | Traffic by group' =
+			VAR _g0 = CALCULATE([Channel Sessions], KEEPFILTERS(FactChannel[acquisition_source] = "unknown_or_masked"), KEEPFILTERS(FactChannel[acquisition_medium] = "unknown_or_masked"))
+			VAR _r0 = DIVIDE(_g0, [Channel Sessions])
+			VAR _g1 = CALCULATE([Channel Sessions], KEEPFILTERS(FactChannel[acquisition_source] = "google"), KEEPFILTERS(FactChannel[acquisition_medium] = "organic"))
+			VAR _r1 = DIVIDE(_g1, [Channel Sessions])
+			VAR _g2 = CALCULATE([Channel Sessions], KEEPFILTERS(FactChannel[acquisition_source] = "(direct)"), KEEPFILTERS(FactChannel[acquisition_medium] = "(none)"))
+			VAR _r2 = DIVIDE(_g2, [Channel Sessions])
+			VAR _g3 = CALCULATE([Channel Sessions], KEEPFILTERS(FactChannel[acquisition_source] = "shop.googlemerchandisestore.com"), KEEPFILTERS(FactChannel[acquisition_medium] = "referral"))
+			VAR _r3 = DIVIDE(_g3, [Channel Sessions])
+			VAR _g4 = CALCULATE([Channel Sessions], KEEPFILTERS(FactChannel[acquisition_source] = "google"), KEEPFILTERS(FactChannel[acquisition_medium] = "cpc"))
+			VAR _r4 = DIVIDE(_g4, [Channel Sessions])
+			VAR _svg =
+			        "<svg xmlns=""http://www.w3.org/2000/svg"" width=""1053"" height=""449"" viewBox=""0 0 1053 449""><g font-family=""Segoe UI,Arial,sans-serif""><rect x=""0.5"" y=""0.5"" width=""1052"" height=""448"" rx=""16"" fill=""#FFFFFF"" stroke=""#D5DDE3"" stroke-width=""1""/><text x=""30"" y=""54"" fill=""#192D3E"" font-weight=""700"" font-size=""31"" text-anchor=""start"">Traffic by acquisition group</text><text x=""30"" y=""87"" fill=""#5D6C7B"" font-weight=""400"" font-size=""20"" text-anchor=""start"">Sessions · share of total traffic</text><text x=""30"" y=""131"" fill=""#A56213"" font-weight=""700"" font-size=""22"" text-anchor=""start"">Unknown / masked</text><text x=""1022"" y=""131"" fill=""#A56213"" font-weight=""700"" font-size=""22"" text-anchor=""end"">"
+			        & IF(ISBLANK(_g0), "—", FORMAT(_g0, "#,##0", "en-US")) & "  ·  " & IF(ISBLANK(_r0), "—", FORMAT(_r0, "0.00%", "en-US"))
+			        & "</text><rect x=""30"" y=""142"" width=""992"" height=""14"" rx=""5"" fill=""#E8EEF2""/><rect x=""30"" y=""142"" width="""
+			        & FORMAT(COALESCE(992 * MAX(0, MIN(1, _r0)), 0), "0.##", "en-US")
+			        & """ height=""14"" rx=""5"" fill=""#A56213""/><text x=""30"" y=""194"" fill=""#192D3E"" font-weight=""700"" font-size=""22"" text-anchor=""start"">Google / organic</text><text x=""1022"" y=""194"" fill=""#192D3E"" font-weight=""700"" font-size=""22"" text-anchor=""end"">"
+			        & IF(ISBLANK(_g1), "—", FORMAT(_g1, "#,##0", "en-US")) & "  ·  " & IF(ISBLANK(_r1), "—", FORMAT(_r1, "0.00%", "en-US"))
+			        & "</text><rect x=""30"" y=""205"" width=""992"" height=""14"" rx=""5"" fill=""#E8EEF2""/><rect x=""30"" y=""205"" width="""
+			        & FORMAT(COALESCE(992 * MAX(0, MIN(1, _r1)), 0), "0.##", "en-US")
+			        & """ height=""14"" rx=""5"" fill=""#008080""/><text x=""30"" y=""257"" fill=""#192D3E"" font-weight=""700"" font-size=""22"" text-anchor=""start"">Direct / none</text><text x=""1022"" y=""257"" fill=""#192D3E"" font-weight=""700"" font-size=""22"" text-anchor=""end"">"
+			        & IF(ISBLANK(_g2), "—", FORMAT(_g2, "#,##0", "en-US")) & "  ·  " & IF(ISBLANK(_r2), "—", FORMAT(_r2, "0.00%", "en-US"))
+			        & "</text><rect x=""30"" y=""268"" width=""992"" height=""14"" rx=""5"" fill=""#E8EEF2""/><rect x=""30"" y=""268"" width="""
+			        & FORMAT(COALESCE(992 * MAX(0, MIN(1, _r2)), 0), "0.##", "en-US")
+			        & """ height=""14"" rx=""5"" fill=""#008080""/><text x=""30"" y=""320"" fill=""#192D3E"" font-weight=""700"" font-size=""22"" text-anchor=""start"">Store / referral</text><text x=""1022"" y=""320"" fill=""#192D3E"" font-weight=""700"" font-size=""22"" text-anchor=""end"">"
+			        & IF(ISBLANK(_g3), "—", FORMAT(_g3, "#,##0", "en-US")) & "  ·  " & IF(ISBLANK(_r3), "—", FORMAT(_r3, "0.00%", "en-US"))
+			        & "</text><rect x=""30"" y=""331"" width=""992"" height=""14"" rx=""5"" fill=""#E8EEF2""/><rect x=""30"" y=""331"" width="""
+			        & FORMAT(COALESCE(992 * MAX(0, MIN(1, _r3)), 0), "0.##", "en-US")
+			        & """ height=""14"" rx=""5"" fill=""#008080""/><text x=""30"" y=""383"" fill=""#192D3E"" font-weight=""700"" font-size=""22"" text-anchor=""start"">Google / CPC</text><text x=""1022"" y=""383"" fill=""#192D3E"" font-weight=""700"" font-size=""22"" text-anchor=""end"">"
+			        & IF(ISBLANK(_g4), "—", FORMAT(_g4, "#,##0", "en-US")) & "  ·  " & IF(ISBLANK(_r4), "—", FORMAT(_r4, "0.00%", "en-US"))
+			        & "</text><rect x=""30"" y=""394"" width=""992"" height=""14"" rx=""5"" fill=""#E8EEF2""/><rect x=""30"" y=""394"" width="""
+			        & FORMAT(COALESCE(992 * MAX(0, MIN(1, _r4)), 0), "0.##", "en-US")
+			        & """ height=""14"" rx=""5"" fill=""#008080""/></g></svg>"
+			RETURN
+			    "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(_svg, "%", "%25"), "#", "%23")
+		displayFolder: Dashboard visuals
+		lineageTag: db4b362b-1e1f-565e-af45-b509423d9aaa
+		dataCategory: ImageUrl
+
+	measure 'Dashboard | Channel Performance | Conversion by group' =
+			VAR _g0 = CALCULATE([Channel Purchasing Sessions], KEEPFILTERS(FactChannel[acquisition_source] = "unknown_or_masked"), KEEPFILTERS(FactChannel[acquisition_medium] = "unknown_or_masked"))
+			VAR _d0 = CALCULATE([Channel Sessions], KEEPFILTERS(FactChannel[acquisition_source] = "unknown_or_masked"), KEEPFILTERS(FactChannel[acquisition_medium] = "unknown_or_masked"))
+			VAR _r0 = DIVIDE(_g0, _d0)
+			VAR _g1 = CALCULATE([Channel Purchasing Sessions], KEEPFILTERS(FactChannel[acquisition_source] = "google"), KEEPFILTERS(FactChannel[acquisition_medium] = "organic"))
+			VAR _d1 = CALCULATE([Channel Sessions], KEEPFILTERS(FactChannel[acquisition_source] = "google"), KEEPFILTERS(FactChannel[acquisition_medium] = "organic"))
+			VAR _r1 = DIVIDE(_g1, _d1)
+			VAR _g2 = CALCULATE([Channel Purchasing Sessions], KEEPFILTERS(FactChannel[acquisition_source] = "(direct)"), KEEPFILTERS(FactChannel[acquisition_medium] = "(none)"))
+			VAR _d2 = CALCULATE([Channel Sessions], KEEPFILTERS(FactChannel[acquisition_source] = "(direct)"), KEEPFILTERS(FactChannel[acquisition_medium] = "(none)"))
+			VAR _r2 = DIVIDE(_g2, _d2)
+			VAR _g3 = CALCULATE([Channel Purchasing Sessions], KEEPFILTERS(FactChannel[acquisition_source] = "shop.googlemerchandisestore.com"), KEEPFILTERS(FactChannel[acquisition_medium] = "referral"))
+			VAR _d3 = CALCULATE([Channel Sessions], KEEPFILTERS(FactChannel[acquisition_source] = "shop.googlemerchandisestore.com"), KEEPFILTERS(FactChannel[acquisition_medium] = "referral"))
+			VAR _r3 = DIVIDE(_g3, _d3)
+			VAR _g4 = CALCULATE([Channel Purchasing Sessions], KEEPFILTERS(FactChannel[acquisition_source] = "google"), KEEPFILTERS(FactChannel[acquisition_medium] = "cpc"))
+			VAR _d4 = CALCULATE([Channel Sessions], KEEPFILTERS(FactChannel[acquisition_source] = "google"), KEEPFILTERS(FactChannel[acquisition_medium] = "cpc"))
+			VAR _r4 = DIVIDE(_g4, _d4)
+			VAR _scale = MAX(0.03, CEILING(MAXX({_r0, _r1, _r2, _r3, _r4}, [Value]), 0.01))
+			VAR _svg =
+			        "<svg xmlns=""http://www.w3.org/2000/svg"" width=""873"" height=""449"" viewBox=""0 0 873 449""><g font-family=""Segoe UI,Arial,sans-serif""><rect x=""0.5"" y=""0.5"" width=""872"" height=""448"" rx=""16"" fill=""#FFFFFF"" stroke=""#D5DDE3"" stroke-width=""1""/><text x=""30"" y=""54"" fill=""#192D3E"" font-weight=""700"" font-size=""31"" text-anchor=""start"">Purchase conversion by group</text><text x=""30"" y=""87"" fill=""#5D6C7B"" font-weight=""400"" font-size=""20"" text-anchor=""start"">"
+			        & "Purchasing sessions / group sessions · bars scaled 0–" & IF(ISBLANK(_scale), "—", FORMAT(_scale, "0%", "en-US"))
+			        & "</text><text x=""30"" y=""131"" fill=""#A56213"" font-weight=""700"" font-size=""22"" text-anchor=""start"">Unknown / masked</text><text x=""842"" y=""131"" fill=""#A56213"" font-weight=""700"" font-size=""21"" text-anchor=""end"">"
+			        & IF(ISBLANK(_g0), "—", FORMAT(_g0, "#,##0", "en-US")) & " purchasing sessions  ·  " & IF(ISBLANK(_r0), "—", FORMAT(_r0, "0.00%", "en-US"))
+			        & "</text><rect x=""30"" y=""142"" width=""812"" height=""14"" rx=""5"" fill=""#E8EEF2""/><rect x=""30"" y=""142"" width="""
+			        & FORMAT(COALESCE(812 * MAX(0, MIN(1, DIVIDE(_r0, _scale))), 0), "0.##", "en-US")
+			        & """ height=""14"" rx=""5"" fill=""#A56213""/><text x=""30"" y=""194"" fill=""#192D3E"" font-weight=""700"" font-size=""22"" text-anchor=""start"">Google / organic</text><text x=""842"" y=""194"" fill=""#192D3E"" font-weight=""700"" font-size=""21"" text-anchor=""end"">"
+			        & IF(ISBLANK(_g1), "—", FORMAT(_g1, "#,##0", "en-US")) & " purchasing sessions  ·  " & IF(ISBLANK(_r1), "—", FORMAT(_r1, "0.00%", "en-US"))
+			        & "</text><rect x=""30"" y=""205"" width=""812"" height=""14"" rx=""5"" fill=""#E8EEF2""/><rect x=""30"" y=""205"" width="""
+			        & FORMAT(COALESCE(812 * MAX(0, MIN(1, DIVIDE(_r1, _scale))), 0), "0.##", "en-US")
+			        & """ height=""14"" rx=""5"" fill=""#5D6C7B""/><text x=""30"" y=""257"" fill=""#192D3E"" font-weight=""700"" font-size=""22"" text-anchor=""start"">Direct / none</text><text x=""842"" y=""257"" fill=""#192D3E"" font-weight=""700"" font-size=""21"" text-anchor=""end"">"
+			        & IF(ISBLANK(_g2), "—", FORMAT(_g2, "#,##0", "en-US")) & " purchasing sessions  ·  " & IF(ISBLANK(_r2), "—", FORMAT(_r2, "0.00%", "en-US"))
+			        & "</text><rect x=""30"" y=""268"" width=""812"" height=""14"" rx=""5"" fill=""#E8EEF2""/><rect x=""30"" y=""268"" width="""
+			        & FORMAT(COALESCE(812 * MAX(0, MIN(1, DIVIDE(_r2, _scale))), 0), "0.##", "en-US")
+			        & """ height=""14"" rx=""5"" fill=""#5D6C7B""/><text x=""30"" y=""320"" fill=""#008080"" font-weight=""700"" font-size=""22"" text-anchor=""start"">Store / referral</text><text x=""842"" y=""320"" fill=""#008080"" font-weight=""700"" font-size=""21"" text-anchor=""end"">"
+			        & IF(ISBLANK(_g3), "—", FORMAT(_g3, "#,##0", "en-US")) & " purchasing sessions  ·  " & IF(ISBLANK(_r3), "—", FORMAT(_r3, "0.00%", "en-US"))
+			        & "</text><rect x=""30"" y=""331"" width=""812"" height=""14"" rx=""5"" fill=""#E8EEF2""/><rect x=""30"" y=""331"" width="""
+			        & FORMAT(COALESCE(812 * MAX(0, MIN(1, DIVIDE(_r3, _scale))), 0), "0.##", "en-US")
+			        & """ height=""14"" rx=""5"" fill=""#008080""/><text x=""30"" y=""383"" fill=""#192D3E"" font-weight=""700"" font-size=""22"" text-anchor=""start"">Google / CPC</text><text x=""842"" y=""383"" fill=""#192D3E"" font-weight=""700"" font-size=""21"" text-anchor=""end"">"
+			        & IF(ISBLANK(_g4), "—", FORMAT(_g4, "#,##0", "en-US")) & " purchasing sessions  ·  " & IF(ISBLANK(_r4), "—", FORMAT(_r4, "0.00%", "en-US"))
+			        & "</text><rect x=""30"" y=""394"" width=""812"" height=""14"" rx=""5"" fill=""#E8EEF2""/><rect x=""30"" y=""394"" width="""
+			        & FORMAT(COALESCE(812 * MAX(0, MIN(1, DIVIDE(_r4, _scale))), 0), "0.##", "en-US")
+			        & """ height=""14"" rx=""5"" fill=""#5D6C7B""/></g></svg>"
+			RETURN
+			    "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(_svg, "%", "%25"), "#", "%23")
+		displayFolder: Dashboard visuals
+		lineageTag: 3315f0e0-b881-52aa-81a9-c6ef258ac838
+		dataCategory: ImageUrl
+
+	measure 'Dashboard | Channel Performance | Insight and coverage' =
+			VAR _svg =
+			        "<svg xmlns=""http://www.w3.org/2000/svg"" width=""1946"" height=""142"" viewBox=""0 0 1946 142""><g font-family=""Segoe UI,Arial,sans-serif""><rect x=""0"" y=""0"" width=""1946"" height=""70"" rx=""10"" fill=""#E4F2F0""/><text x=""23"" y=""33"" fill=""#008080"" font-weight=""700"" font-size=""22"" text-anchor=""start"">Priority for investigation</text><text x=""23"" y=""59"" fill=""#192D3E"" font-weight=""400"" font-size=""20"" text-anchor=""start"">Store referral has the highest observed purchase rate among known groups in the full period (2.03%). Investigate before changing acquisition strategy.</text><rect x=""0"" y=""83"" width=""1946"" height=""60"" rx=""10"" fill=""#FFF5E7""/><text x=""23"" y=""121"" fill=""#A56213"" font-weight=""700"" font-size=""20"" text-anchor=""start"">Data coverage</text><text x=""179"" y=""121"" fill=""#192D3E"" font-weight=""400"" font-size=""20"" text-anchor=""start"">"
+			        & IF(ISBLANK([Unknown Acquisition Share]), "—", FORMAT([Unknown Acquisition Share], "0.00%", "en-US")) & " of sessions have unknown or masked acquisition. Recorded acquisition is not verified session attribution."
+			        & "</text></g></svg>"
+			RETURN
+			    "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(_svg, "%", "%25"), "#", "%23")
+		displayFolder: Dashboard visuals
+		lineageTag: 78440c9b-77f5-5275-a672-3a372f939834
+		dataCategory: ImageUrl
+
+	measure 'Dashboard | Channel Performance | Footer' =
+			VAR _svg =
+			        "<svg xmlns=""http://www.w3.org/2000/svg"" width=""1946"" height=""35"" viewBox=""0 0 1946 35""><g font-family=""Segoe UI,Arial,sans-serif""><rect x=""0"" y=""0"" width=""1946"" height=""1"" rx=""0"" fill=""#D5DDE3""/><text x=""0"" y=""29"" fill=""#5D6C7B"" font-weight=""400"" font-size=""16"" text-anchor=""start"">GA4 obfuscated sample · Store referral = shop.googlemerchandisestore.com / referral</text></g></svg>"
+			RETURN
+			    "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(_svg, "%", "%25"), "#", "%23")
+		displayFolder: Dashboard visuals
+		lineageTag: 09522f28-c6d4-58a5-9efa-79320ae7cc2f
+		dataCategory: ImageUrl
+
+	column date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 14f165de-70f3-4582-8df2-5118c0b7181c
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column acquisition_source
+		dataType: string
+		lineageTag: ff65247a-34c1-4b79-b4c0-cc638a8599d3
+		summarizeBy: none
+		sourceColumn: acquisition_source
+
+		annotation SummarizationSetBy = Automatic
+
+	column acquisition_medium
+		dataType: string
+		lineageTag: f14ae4ba-18eb-492e-baa9-6d1207a05dc2
+		summarizeBy: none
+		sourceColumn: acquisition_medium
+
+		annotation SummarizationSetBy = Automatic
+
+	column acquisition_status
+		dataType: string
+		lineageTag: 856fdc73-905d-4a40-91cc-5800aa1cf076
+		summarizeBy: none
+		sourceColumn: acquisition_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column device
+		dataType: string
+		lineageTag: 929a495e-a30d-4895-b28d-455e636d8250
+		summarizeBy: none
+		sourceColumn: device
+
+		annotation SummarizationSetBy = Automatic
+
+	column sessions
+		dataType: int64
+		formatString: 0
+		lineageTag: 8009b017-a6b7-4bd0-bde2-20ce87fa602d
+		summarizeBy: sum
+		sourceColumn: sessions
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_view_sessions
+		dataType: int64
+		formatString: 0
+		lineageTag: 002bfff4-8fae-4cf6-adef-a70feb7b8cc5
+		summarizeBy: sum
+		sourceColumn: product_view_sessions
+
+		annotation SummarizationSetBy = Automatic
+
+	column purchasing_sessions
+		dataType: int64
+		formatString: 0
+		lineageTag: b6785b2d-99a5-40f8-8045-333f88d6e395
+		summarizeBy: sum
+		sourceColumn: purchasing_sessions
+
+		annotation SummarizationSetBy = Automatic
+
+	partition FactChannel = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("D:\all\Python\ML Projects\ecommerce-customer-journey-analytics\data\channel_performance.csv"),[Delimiter=",", Columns=8, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"date", type date}, {"acquisition_source", type text}, {"acquisition_medium", type text}, {"acquisition_status", type text}, {"device", type text}, {"sessions", Int64.Type}, {"product_view_sessions", Int64.Type}, {"purchasing_sessions", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

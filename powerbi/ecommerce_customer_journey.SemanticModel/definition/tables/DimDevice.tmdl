@@ -1,0 +1,28 @@
+table DimDevice
+	lineageTag: ac89d3e6-bc6c-40d4-bbd4-612594ff99a7
+
+	column device
+		lineageTag: 0d0f67bf-5497-44d3-b67e-a36e104e2b22
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [device]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimDevice = calculated
+		mode: import
+		source = ```
+				
+				DATATABLE(
+				    "device", STRING,
+				    {
+				        {"desktop"},
+				        {"mobile"},
+				        {"tablet"}
+				    }
+				)
+				
+				```
+
+	annotation PBI_Id = 9045637de1f648bd8a26eb6b19bb7bc8
+
