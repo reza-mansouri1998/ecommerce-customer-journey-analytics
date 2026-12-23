@@ -2,7 +2,7 @@
 
 **Audit date:** 2026-12-22  
 **Scope:** Version A, 92 observed days (2020-11-01 to 2021-01-31); four analytical components, eight GoogleSQL scripts, four analytical exports.  
-**Decision:** SQL and CSVs approved for Phase 10 (Power BI). No SQL rewrites, view rebuilds or CSV regeneration are required. DAX, relationships and the dashboard have not been implemented or tested.
+**Decision:** SQL and CSVs approved for Phase 10 (Power BI). No SQL rewrites, view rebuilds or CSV regeneration are required. At the time of this SQL audit, DAX, relationships and the dashboard had not yet been implemented or tested. For subsequent Power BI checks, see [dashboard validation](dashboard_validation.md).
 
 ## Evidence and verification scope
 

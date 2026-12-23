@@ -33,6 +33,19 @@ These findings are descriptive associations. They do not establish causal market
 
 
 
+Across visitor IDs, 20,224 (7.49%) had more than one usable acquisition pair in different observed sessions; those visitors account for 74,439 sessions (20.67%). This does not imply each of those sessions is incorrect. Another coverage diagnostic found 27,810 visitor IDs with both usable and unknown/masked sessions (these groups can overlap). Retain the recorded session classification; do not infer a single lifetime source, reassign unknown values, or treat recorded acquisition as verified session attribution.
+
+## Customer Behavior and Segmentation
+
+| Visitor segment | Sessions | Product-view sessions | Purchasing sessions | Session purchase rate | Strict view-to-purchase rate |
+|---|---:|---:|---:|---:|---:|
+| First observed | 270,154 | 55,414 | 2,090 | 0.77% | 2.17% |
+| Returning | 89,975 | 21,606 | 2,758 | 3.07% | 7.30% |
+
+Returning sessions account for 24.98% of sessions and 56.89% of purchasing sessions. Their observed general session purchase rate is 3.96 times that of first-observed sessions. Returning sessions also show more view events per session (1.40 vs 0.96) and more viewed IDs per covered view session (21.38 vs 17.29). These associations motivate investigating repeat-visit experience and retention, but do not establish that returning itself causes conversion.
+
+Only 59,830 of 77,020 view sessions (77.68%) and 241,876 of 386,068 view events (62.65%) have usable viewed IDs. Product engagement counts reflect observed item IDs, not reliably identified products across stages. The 270,154 observed visitor IDs and 1.33 sessions per observed ID are fixed-period SQL statistics, not dynamic distinct-visitor measures in the aggregated CSVs. The earliest observed visit need not be the person's first-ever visit.
+
 ## Product Performance Analysis
 
 ### Product Data Coverage
@@ -102,9 +115,11 @@ pronounced in viewing and add-to-cart events.
 Of the 426 observed viewing-stage product identifiers,
 414 had conflicting category values, representing 97.18%.
 
-Ambiguous and missing metadata were retained as explicit
-quality classifications rather than assigned arbitrary
-product categories.
+Ambiguous category metadata affects 414 of 426 viewing-stage keys (97.18%) and 1,108,422 of 1,108,615 viewing session-product pairs (99.98%); cart-stage ambiguity affects 288,033 of 292,484 pairs (98.48%). Retain the category fields for quality reporting; exclude viewing-stage category rankings and cross-stage category comparisons from the main dashboard.
+
+There are 1,393 distinct product labels versus 2,836 stage-specific keys. Within each individual stage, product labels (including case-insensitive comparison) uniquely identify stage keys, and metadata is consistent per key. Use a single selected stage for product rankings; use product_stage_key as the identity, not product_label across stages.
+
+Ambiguous and missing metadata remain explicit quality classifications.
 
 ### Purchase Quantity Coverage
 
@@ -183,9 +198,24 @@ Consequently, observed funnel abandonment may be overstated, particularly during
 
 All observation dates were retained, and missing events were not artificially reconstructed.
 
+The raw-source diagnostic found zero add_to_cart events on all 18 affected event dates and zero mapped to those session dates. November event-date counts matched raw and clean data (7,674 each); session-date mapped and retained counts also matched (7,678 each), with zero unmapped raw November cart events. The reason for the gaps is unknown. Affected sessions include 2,542 with unsequenced checkout events and 814 with purchase events.
+
+Excluding only the 18 known zero-cart session dates as a sensitivity comparison leaves 62,362 views and 2,778 strict completions: 4.45% view-to-purchase versus 3.61% full-period. Observed view-to-cart drop-off becomes 76.94% versus 81.33%. The restricted result is not a corrected conversion rate; the remaining dates are not certified complete.
+
 ### Business Recommendations
 
 - Audit add-to-cart event instrumentation and tracking completeness before drawing conclusions about funnel abandonment.
 - Investigate potential friction between product viewing and cart addition after validating event coverage.
 - Explore retention and remarketing strategies for returning visitors.
 - Monitor general session purchase rates separately from strict chronological funnel conversion.
+
+
+## Integrated Interpretation and Priorities
+
+- **Measurement quality first:** the missing cart events, unreliable cross-stage product identity and acquisition conflicts limit conclusions. Audit tracking completeness before interpreting abandonment, campaign effectiveness or product conversion.
+- **Visitor experience:** returning sessions have higher observed purchase and funnel completion rates. Investigate onboarding, repeat-visit experience and retention opportunities, without treating group differences as causal.
+- **Acquisition:** Google organic has the largest identifiable acquisition volume; store-domain referral has the highest observed identified-group purchase rate. Investigate attribution and referral context before budget decisions. Costs and verified revenue are unavailable.
+- **Merchandising:** use independent stage-specific product rankings to identify candidates for further investigation. Do not equate products across stages or present ambiguous viewing categories, subset quantities or purchase events as total sales.
+- **Funnel:** monitor general purchasing-session rate alongside strict completion. Prioritize verifying product-view-to-cart instrumentation, then investigate friction if supported by reliable tracking. November comparisons require the explicit coverage caution.
+
+The four analytical components reconcile on shared metrics and compatible grains; they do not establish acquisition-by-visitor-segment, product-by-device or other unavailable intersections. All 13 Phase 9 outputs passed their validation checks with the expected cart-coverage warning. See [KPI definitions](kpi_definitions.md) and [SQL audit](sql_audit.md) for precise definitions and reference tests. The four-page Power BI report has now been implemented and the reference scenarios were checked against the visible dashboard results. See [dashboard validation](dashboard_validation.md) for test evidence and remaining release checks.

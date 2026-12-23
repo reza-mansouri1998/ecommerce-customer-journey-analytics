@@ -28,6 +28,8 @@ Source: channel_performance.csv, at date × recorded acquisition pair/status × 
 | shop.googlemerchandisestore.com / referral | 28,849 | 8.01% | 585 | 2.03% |
 | google / cpc | 15,617 | 4.34% | 153 | 0.98% |
 
+Across visitor IDs, 20,224 (7.49%) had more than one usable acquisition pair in different observed sessions; those visitors account for 74,439 sessions (20.67%). This does not imply each of those sessions is incorrect. Another coverage diagnostic found 27,810 visitor IDs with both usable and unknown/masked sessions (these groups can overlap). Retain the recorded session classification; do not infer a single lifetime source, reassign unknown values, or treat recorded acquisition as verified session attribution.
+
 Unique identifiable visitor counts by acquisition group are available only in the earlier full-period SQL analysis where the source grouping supports distinct ID counting. They are non-additive across groups and dates. They cannot be recreated from the four CSVs under arbitrary filters; omit a dynamic visitor-by-source KPI.
 
 ## 2. Customer behavior
@@ -95,6 +97,10 @@ Source: product_performance.csv, at date × stage × observed product ID. Use pr
 
 Stage-specific product session counts for a single product are additive across its dates (one session start date). Across multiple products they are session-product pairs, not unique sessions. Product event counts are event-product occurrences; they are not overall event counts because an event can contain multiple observed product IDs. Distinct product keys are non-additive; recalculate with DISTINCTCOUNT in each valid filter context.
 
+Ambiguous category metadata affects 414 of 426 viewing-stage keys (97.18%) and 1,108,422 of 1,108,615 viewing session-product pairs (99.98%); cart-stage ambiguity affects 288,033 of 292,484 pairs (98.48%). Retain the category fields for quality reporting; exclude viewing-stage category rankings and cross-stage category comparisons from the main dashboard.
+
+There are 1,393 distinct product labels versus 2,836 stage-specific keys. Within each individual stage, product labels (including case-insensitive comparison) uniquely identify stage keys, and metadata is consistent per key. Use a single selected stage for product rankings; use product_stage_key as the identity, not product_label across stages.
+
 The quantity KPI includes only positive recorded quantities from purchase events with a usable transaction ID occurring once and one entry per observed product ID within that event. It is not verified total units sold, sales revenue, or order count.
 
 Same-product view-to-cart and view-to-purchase rates are intentionally excluded: only four raw IDs overlap between view and purchase stages, and raw identifier compatibility is not established. Do not divide independent product-stage totals to produce product conversion or abandonment. Use stage-specific rankings and the separate session funnel.
@@ -148,11 +154,42 @@ Allowing identical view/cart timestamps while retaining strict ordering for late
 
 No recorded add_to_cart events appear in retained sessions assigned to Nov 2–15 or Nov 21–24. The 18 days include 61,758 sessions, 14,658 product-view sessions and 814 purchasing sessions, despite continued checkout and purchasing activity. The reason is unknown. The observed funnel therefore understates progression where cart events are missing and may overstate apparent abandonment. Monthly differences cannot be attributed entirely to real behavior. Preserve all dates and show this qualification on the funnel report.
 
+The raw-source diagnostic found zero add_to_cart events on all 18 affected event dates and zero mapped to those session dates. November event-date counts matched raw and clean data (7,674 each); session-date mapped and retained counts also matched (7,678 each), with zero unmapped raw November cart events. The reason for the gaps is unknown. Affected sessions include 2,542 with unsequenced checkout events and 814 with purchase events. Excluding only the 18 known zero-cart session dates as a sensitivity comparison leaves 62,362 views and 2,778 strict completions: 4.45% view-to-purchase versus 3.61% full-period. Observed view-to-cart drop-off becomes 76.94% versus 81.33%. The restricted result is not a corrected conversion rate; the remaining dates are not certified complete. If needed, use a flag on the existing Date dimension for these 18 known session dates; it is a coverage caution, not a measure of completeness on other dates.
+
 ## 5. Power BI filtering and verification
 
 - Shared Date filters all four fact tables; Device filters channel, customer and funnel; Visitor Segment filters customer and funnel. Acquisition filters channel only, and product/stage filters product only.
 - Use one fact table per KPI, rather than adding session counts from the channel, customer and funnel facts. For a common session KPI, use the fact matching the intended filter context.
 - When device/visitor filters do not apply to product, do not imply that they do. Likewise, do not imply acquisition filters product or chronological funnel metrics.
 - For traffic share and segment share, remove just the grouping filters needed for the denominator, retaining applicable date/device filters; report the intended scope. Do not link unrelated fact tables.
-- Validate row counts and additive metrics against SQL Step 9.9. Compare session, acquisition, customer and product references with Steps 9.10–9.13. Validate filtered test cases and zero-denominator behavior after implementing DAX.
-- KPI values shown above are full-period SQL/CSV reference figures, not verified Power BI measures. Rounded values are for display only. Do not treat unique people, verified orders, revenue, total units, cross-session paths, channel causal effects or same-product conversion as supported metrics.
+- All Phase 9 outputs have been inspected; 103 passing status flags (including the coverage baseline), zero failures, one expected WARN. All 354 numeric comparisons in Steps 9.10–9.13 matched the CSVs. Filtered reference cases and known coverage-gap denominator behavior were checked in Power BI; see [dashboard validation](dashboard_validation.md) for the scope of those checks.
+- KPI values shown above are full-period SQL/CSV reference figures; primary displayed KPIs were reconciled in Power BI. Rounded values are for display only. Do not treat unique people, verified orders, revenue, total units, cross-session paths, channel causal effects or same-product conversion as supported metrics.
+
+
+## 6. Filtered Power BI acceptance tests
+
+All three cases below were independently calculated from the uploaded CSVs and confirmed by BigQuery on 2026-12-22. Use December 2020 session dates for each test. These SQL/CSV reference cases were subsequently compared with DAX query output and visible report values. See the [dashboard validation report](dashboard_validation.md).
+
+| Metric | Mobile / returning (funnel) | Mobile / all acquisition groups (channel) |
+|---|---:|---:|
+| Sessions | 13,545 | 52,896 |
+| Product-view sessions | 3,517 | 11,037 |
+| Purchasing sessions | 513 | 850 |
+| Qualifying carts | 1,291 | Not supported |
+| Qualifying checkouts | 558 | Not supported |
+| Strict completed funnels | 361 | Not supported |
+| Strict view-to-purchase conversion | 10.26% | Not supported |
+| General session purchase rate | 3.79% | 1.61% |
+
+| December 2020, purchase stage only | Expected |
+|---|---:|
+| Distinct stage-specific product keys | 647 |
+| Session-product pairs | 6,397 |
+| Event-product occurrences | 6,739 |
+| Retained item entries | 6,774 |
+| Eligible purchase item entries | 6,572 |
+| Recorded units in eligible subset | 9,900 |
+
+Do not apply device or visitor segment to the product fact, and do not apply visitor segment to the channel fact. Test filter scope explicitly, and verify that a filter with no valid denominator produces a blank rate.
+
+For the audit evidence and readiness decision, see [SQL audit report](sql_audit.md).
