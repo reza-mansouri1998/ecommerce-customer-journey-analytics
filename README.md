@@ -175,4 +175,4 @@ reports/
 - [KPI definitions](reports/kpi_definitions.md)
 - [Business findings](reports/business_findings.md)
 - [Dashboard validation](reports/dashboard_validation.md)
-..
+...
